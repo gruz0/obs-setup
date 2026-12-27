@@ -123,8 +123,9 @@ def main():
         files[Path("obs/basic/scenes") / source.name] = text
         for value in strings(json.loads(text)):
             path = value.replace("\\", "/")
-            # The overlay pages come from overlays/ in this repo, not from OBS.
-            if re.match(r"^[A-Za-z]:/", path) and "/obs-studio/" not in path and "/Videos/Overlays/" not in path:
+            # The overlay pages come from overlays/ in this repo, and the music is not ours to publish.
+            ours = not any(part in path for part in ("/obs-studio/", "/Videos/Overlays/", "/Videos/Music/"))
+            if re.match(r"^[A-Za-z]:/", path) and ours:
                 assets[asset_target(value)] = wsl_path(value)
 
     for source in sorted((LIVE / "scripts").glob("*.lua")) + sorted((LIVE / "scripts").glob("*.ps1")):

@@ -14,6 +14,7 @@ unsigned long GetTickCount(void);
 ]]
 
 local MIC = "Microphone"
+local MUSIC = "Music"
 local state_file, token, last
 local show_keys = true
 
@@ -93,6 +94,16 @@ local function scene_badge(name)
     return (name:find("PRIVACY") and "amber|" or "dark|") .. name
 end
 
+-- The music keys. Lit in amber while paused, so it is not left off by mistake.
+local function add_music_keys(row)
+    local source = obs.obs_get_source_by_name(MUSIC)
+    if source == nil then return end
+    local paused = obs.obs_source_media_get_state(source) == obs.OBS_MEDIA_STATE_PAUSED
+    obs.obs_source_release(source)
+    row[#row + 1] = "+dim|← → Track"
+    row[#row + 1] = paused and "+amber|↓ Music off" or "+dim|↓ Music"
+end
+
 -- The second row, lines starting with "+": one entry for each numbered scene, as
 -- "01 - Privacy / Break" is on Ctrl+Alt+1. Also says whether the current scene is one.
 local function key_row(current, streaming_setup)
@@ -109,6 +120,7 @@ local function key_row(current, streaming_setup)
         end
     end
     row[#row + 1] = "+dim|M Mic"
+    add_music_keys(row)
     -- Stop the stream and drop the delay. Only the streaming profile has it bound.
     if streaming_setup then row[#row + 1] = "+panic|End Panic" end
     return row, lit

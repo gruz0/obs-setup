@@ -18,7 +18,8 @@ client or employer names, private repository names or unannounced features.
 ## 2. Draft the text
 
 - Three titles, 70 characters at most, saying in plain words what gets built.
-- A description: two to four lines on today's goal, then the links.
+- A description: two to four lines on today's goal, the links, then the music credit,
+  `Music: StreamBeats by Harris Heller (streambeats.com)`.
   - LinkedIn: https://www.linkedin.com/in/alexanderkadyrov
   - Threads: https://www.threads.com/@alexkadyrovcom
   - X: https://x.com/alexkadyrovcom

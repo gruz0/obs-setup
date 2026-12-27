@@ -79,8 +79,9 @@ stream-tmux() {
 - **The camera sets itself.** A Windows restart resets it, so every start puts my values back, with a daylight White Balance from 09:00 to 17:00.
 - **Windows place themselves.** Chrome, Edge, Terminal, File Explorer and Photos go to 0,0 at full size, OBS takes the strip on the right.
 - **Scenes follow my focus** between browser, terminal and files, but never leave Privacy, Starting or Ending on their own.
+- **Music comes from OBS**, not a browser: shuffled [StreamBeats](https://streambeats.com) synthwave on every scene.
 - **Shortcuts stay in OBS.** Ctrl+Alt+M doesn't also type into the terminal.
-- **Badges I can't miss**, so I don't talk into a muted mic or forget I'm recording, with the scene shortcuts underneath and the current one lit.
+- **Badges I can't miss**, so I don't talk into a muted mic or forget I'm recording, with the scene and music shortcuts underneath and the current scene lit. The music key turns amber while paused.
 
 Mic on:
 
@@ -112,6 +113,8 @@ The preview stays on top, so I always see what is going out.
 | Ctrl+Alt+7 | Ending |
 | Ctrl+Alt+M | Mute or unmute |
 | Ctrl+Alt+F | Refit the focused window |
+| Ctrl+Alt+Left / Right | Previous or next music track |
+| Ctrl+Alt+Down | Pause or resume the music |
 | Ctrl+Alt+End | **Panic:** stop the stream and drop the delayed part viewers haven't seen (streaming profile) |
 | F8 | Show or hide the camera |
 | F9 | Start or stop recording |
@@ -139,9 +142,13 @@ I picked these by ear for this mic and this room. Record a test and listen befor
 
 RNNoise made my voice sound like I was in a barrel with the balcony door open, and NVIDIA's noise removal sounds more natural. Its room echo removal made my voice thin, so it stays off. It needs an RTX card and NVIDIA's free Audio Effects SDK from the [Broadcast download page](https://www.nvidia.com/en-us/geforce/broadcasting/broadcast-sdk/resources/). Without it the mic comes through unfiltered, so pick RNNoise instead. OBS 30.1.2 finds the SDK through `NVAFX_SDK_DIR`, which `launch.sh` reads from Windows, as WSL may not have it yet.
 
-### Not sorted out yet
+### Music
 
-Desktop sound isn't captured.
+A VLC Video Source plays [StreamBeats](https://streambeats.com/genre/synthwave/) synthwave from `D:\Videos\Music`, shuffled and looping, at -28 dB so it stays under the voice. It is set to Monitor and Output, so I hear it too: wear headphones, or the mic picks it up. It needs 64-bit VLC. It sits in the `Shared Microphone` scene, so every scene with the mic has it, and on its own in Privacy, so a break is not silent. Muting the mic leaves the music playing.
+
+StreamBeats publishes its own [licence](https://streambeats.com/licensing/): read it before using the music. I credit it in every stream description. The files are not in this repo.
+
+Desktop sound isn't captured, so anything played in a browser is silent for viewers.
 
 ## Using it yourself
 
@@ -171,6 +178,7 @@ They are mine and won't work for you as they are:
 
 - **Script paths** point into `C:/Users/T-800/`. Add the scripts again under Tools > Scripts.
 - **Overlay paths** point into `D:/Videos/Overlays/`. Without a `D:` drive, set `OVERLAYS_DIR` and pick the files again in their sources.
+- **Music:** download your own into `D:\Videos\Music`, one folder per album, and list the folders in the `Music` source.
 - **Camera and microphone:** select your own devices. The camera values and name are in `set_camera.ps1`.
 - **Folders:** OBS is in `D:\Soft\obs-studio` (set `OBS_DIR`), recordings go to `D:\Videos\Streams` (Settings > Output), thumbnails to `D:\Videos\Thumbnails` (set `THUMBNAIL_DIR`), broadcast settings to `D:\Videos\StreamSettings` (set `STREAM_SETTINGS_DIR`).
 - **Screen size:** window size in the `fit_stream_window.lua` settings, badge position (`CentreX`, `Top`) in `status_badges.ps1`.
@@ -220,7 +228,7 @@ That makes a dated folder in `D:\Videos\StreamSettings`. Start with it and OBS o
 |---|---|
 | `fit_stream_window.lua` | Sizes Chrome, Edge, Terminal, File Explorer and Photos when OBS starts, and Explorer and Photos whenever you focus them (Edge 1 px narrower, or Chrome stops drawing underneath it and the stream freezes), then puts OBS to their right and keeps it on screen, as the delay countdown would widen it |
 | `scene_switcher.lua` | Follows the focused window. Keep OBS's built-in Automatic Scene Switcher stopped: it would switch away from Privacy, Starting and Ending |
-| `claim_hotkeys.lua` | Claims Ctrl+Alt 0-7, number pad, M, F and End while OBS is open. If you change shortcuts in OBS, change its list too |
+| `claim_hotkeys.lua` | Claims Ctrl+Alt 0-7, number pad, M, F, End, Left, Right and Down while OBS is open. If you change shortcuts in OBS, change its list too |
 | `status_badges.lua` and `.ps1` | Draw the badges: setup, mic, recording time, stream state, dropped frames, and the scene shortcuts with the current one lit, plus the panic key in the streaming setup. With a delay they count down until viewers see the start and the end |
 
 ## Saving changes back

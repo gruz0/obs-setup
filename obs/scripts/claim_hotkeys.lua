@@ -19,6 +19,8 @@ local KEYS = {                               -- keep in step with the shortcuts 
     0x60, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67,   -- the same on the number pad
     0x4D,                                    -- M: mute the microphone
     0x46,                                    -- F: fit the focused window
+    0x25, 0x27,                              -- Left, Right: previous and next track
+    0x28,                                    -- Down: pause or resume the music
     0x23,                                    -- End: panic, stop the stream and drop the delay
 }
 local claimed = false
