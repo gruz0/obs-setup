@@ -3,6 +3,9 @@
 -- the badges are not part of the stream or the recording.
 -- They are drawn by their own process (status_badges.ps1); this script decides
 -- what they say and hands it over in a file.
+-- It also does "mark this moment" (Ctrl+Alt+B), as it knows the video's clock: the
+-- time goes into a .markers.txt file next to the recording, ready to use as
+-- YouTube chapters.
 local ffi = require("ffi")
 obs = obslua
 
@@ -19,6 +22,12 @@ local state_file, token, last
 local show_keys = true
 
 local stream = { phase = "off", since = 0 }  -- off, starting, live, ending
+local LEAD = 30000                           -- you press after the good part, so go back this far
+local APART = 10000                          -- YouTube chapters are at least this far apart
+local pressed_at = nil                       -- when Start Streaming was clicked
+local recording = nil                        -- path of this session's recording
+local marks = { file = nil, last = nil, flash = nil, hide_at = 0 }
+local mark_key = nil
 local recorded, ticked = 0, nil              -- milliseconds recorded, last tick
 local dropped, dropping_until = 0, 0
 
@@ -94,6 +103,58 @@ local function scene_badge(name)
     return (name:find("PRIVACY") and "amber|" or "dark|") .. name
 end
 
+local function recording_path()
+    local output = obs.obs_frontend_get_recording_output()
+    if output == nil then return nil end
+    local settings = obs.obs_output_get_settings(output)
+    local path = obs.obs_data_get_string(settings, "path")
+    obs.obs_data_release(settings)
+    obs.obs_output_release(output)
+    return path ~= "" and path or nil
+end
+
+local function flash(badge)
+    marks.flash, marks.hide_at = badge, now() + 4000
+end
+
+local function video_time(ms)
+    local s = math.floor(ms / 1000)
+    return string.format("%d:%02d:%02d", math.floor(s / 3600), math.floor(s / 60) % 60, s % 60)
+end
+
+-- The time into the video: from the click on Start Streaming, as YouTube's copy
+-- begins there whatever the delay, or else into the recording.
+function mark_moment(pressed)
+    if not pressed then return end
+    local elapsed
+    if pressed_at and stream.phase ~= "off" then
+        elapsed = now() - pressed_at
+    elseif obs.obs_frontend_recording_active() then
+        elapsed = recorded
+    else
+        return flash("amber|NOT RECORDING")
+    end
+
+    local base = recording and recording:gsub("%.%w+$", "")
+        or os.getenv("USERPROFILE") .. "\\Videos\\stream " .. os.date("%Y-%m-%d")
+    local path = base .. ".markers.txt"
+    if path ~= marks.file then marks.file, marks.last = path, nil end
+
+    local at = math.max(elapsed - LEAD, APART)
+    if marks.last and at - marks.last < APART then
+        return flash("green|MARKED " .. video_time(marks.last))
+    end
+    local file = io.open(path, "a")
+    if not file then return flash("amber|MARK NOT SAVED") end
+    if file:seek("end") == 0 then file:write("0:00:00 Start\n") end
+    local scene = (current_scene() or ""):gsub("^%d+ %- ", "")
+    file:write(video_time(at), " ", scene, "\n")
+    file:close()
+    marks.last = at
+    flash("green|MARKED " .. video_time(at))
+    obs.script_log(obs.LOG_INFO, "marked " .. video_time(at))
+end
+
 -- The music keys. Lit in amber while paused, so it is not left off by mistake.
 local function add_music_keys(row)
     local source = obs.obs_get_source_by_name(MUSIC)
@@ -140,6 +201,7 @@ local function key_row(current, streaming_setup)
         end
     end
     row[#row + 1] = "+dim|M Mic"
+    row[#row + 1] = "+dim|B Mark"
     add_music_keys(row)
     -- Stop the stream and drop the delay. Only the streaming profile has it bound.
     if streaming_setup then row[#row + 1] = "+panic|End Panic" end
@@ -150,6 +212,7 @@ function badge_lines()
     local time = now()
     local elapsed = ticked and time - ticked or 0
     ticked = time
+    if obs.obs_frontend_recording_active() then recording = recording_path() or recording end
 
     local streaming_setup = (obs.obs_frontend_get_current_profile() or ""):find("Streaming") ~= nil
     local lines = { streaming_setup and "blue|STREAM SETUP" or "blue|RECORD SETUP" }
@@ -166,6 +229,7 @@ function badge_lines()
     -- The lit shortcut names the scene; without one the top row has to.
     if not lit then add(scene_badge(current)) end
     add(warning)
+    if time < marks.hide_at then add(marks.flash) end
     for _, key in ipairs(keys) do add(key) end
     return table.concat(lines, "\n")
 end
@@ -192,7 +256,10 @@ function badge_event(event)
     }
     local phase = phases[event]
     if not phase then return end
-    if phase == "starting" then dropped, dropping_until = 0, 0 end
+    if phase == "starting" then
+        dropped, dropping_until = 0, 0
+        pressed_at, recording = now(), nil
+    end
     stream.phase, stream.since = phase, now()
 end
 
@@ -211,11 +278,37 @@ function script_properties()
     return properties
 end
 
+function script_save(settings)
+    local keys = obs.obs_hotkey_save(mark_key)
+    obs.obs_data_set_array(settings, "mark_key", keys)
+    obs.obs_data_array_release(keys)
+end
+
 function script_update(settings)
     show_keys = obs.obs_data_get_bool(settings, "show_keys")
 end
 
-function script_load()
+-- Ctrl+Alt+B until another key is chosen under Settings > Hotkeys.
+local function register_mark_key(settings)
+    mark_key = obs.obs_hotkey_register_frontend("mark_moment", "Mark this moment", mark_moment)
+    local keys
+    if obs.obs_data_has_user_value(settings, "mark_key") then
+        keys = obs.obs_data_get_array(settings, "mark_key")
+    else
+        keys = obs.obs_data_array_create()
+        local key = obs.obs_data_create()
+        obs.obs_data_set_bool(key, "control", true)
+        obs.obs_data_set_bool(key, "alt", true)
+        obs.obs_data_set_string(key, "key", "OBS_KEY_B")
+        obs.obs_data_array_push_back(keys, key)
+        obs.obs_data_release(key)
+    end
+    obs.obs_hotkey_load(mark_key, keys)
+    obs.obs_data_array_release(keys)
+end
+
+function script_load(settings)
+    register_mark_key(settings)
     state_file = os.getenv("TEMP") .. "\\obs_status_badges.txt"
     -- A new token makes badges left over from an earlier load close themselves.
     token = tostring(os.time()) .. "." .. tostring(now())

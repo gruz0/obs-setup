@@ -124,6 +124,7 @@ $colours = @{
     red   = [System.Drawing.Color]::FromArgb(211, 47, 47)
     amber = [System.Drawing.Color]::FromArgb(191, 110, 0)
     blue  = [System.Drawing.Color]::FromArgb(25, 90, 160)
+    green = [System.Drawing.Color]::FromArgb(40, 125, 60)
     grey  = [System.Drawing.Color]::FromArgb(85, 85, 85)
     dark  = [System.Drawing.Color]::FromArgb(45, 45, 52)
     # Second row: the panel colour, a quieter grey for text, and the current scene lit.
