@@ -76,6 +76,7 @@ stream-tmux() {
 - **One command to start.** `./recording.sh` or `./streaming.sh`, each with its own profile.
 - **The broadcast form fills itself.** Title, description, thumbnail and the rest come from a saved folder.
 - **The title is on screen too.** The Talk and Starting pages show the title from that folder.
+- **The camera sets itself.** A Windows restart resets it, so every start puts my values back, with a daylight White Balance from 09:00 to 17:00.
 - **Windows place themselves.** Chrome, Edge, Terminal, File Explorer and Photos go to 0,0 at full size, OBS takes the strip on the right.
 - **Scenes follow my focus** between browser, terminal and files, but never leave Privacy, Starting or Ending on their own.
 - **Shortcuts stay in OBS.** Ctrl+Alt+M doesn't also type into the terminal.
@@ -132,7 +133,7 @@ YouTube plays 4:2:0, so coloured text looks a bit softer there than in the local
 
 A USB condenser mic, spoken into from the side with the volume knob, 10-15 cm away, pop filter on.
 
-Filters, in order: Noise Suppression (NVIDIA Noise Removal, intensity 1), Expander (ratio 2, threshold -45 dB), Compressor (ratio 2, threshold -14 dB, output gain 4 dB), Limiter (-3 dB).
+Filters, in order: Noise Suppression (NVIDIA Noise Removal, intensity 1), Expander (ratio 2, threshold -45 dB), Compressor (ratio 2, threshold -14 dB, output gain 6 dB), Limiter (-3 dB).
 
 I picked these by ear for this mic and this room. Record a test and listen before trusting them in yours.
 
@@ -140,7 +141,7 @@ RNNoise made my voice sound like I was in a barrel with the balcony door open, a
 
 ### Not sorted out yet
 
-Desktop sound isn't captured, and the camera settings still need to prove they survive a restart.
+Desktop sound isn't captured.
 
 ## Using it yourself
 
@@ -153,6 +154,7 @@ Desktop sound isn't captured, and the camera settings still need to prove they s
 | `overlays.py` | Copies them to `D:\Videos\Overlays` with today's title; `--background` redraws the background |
 | `recording.sh`, `streaming.sh` | Start OBS |
 | `broadcast.py`, `open_broadcast.ps1` | Save broadcast settings and pre-fill the dialog |
+| `set_camera.ps1` | Sets the webcam; `-WhiteBalance 4500` overrides the choice by the clock |
 | `open_chrome.ps1` | Opens the stream browser: its own profile, window named `stream-chrome` |
 | `export.py` | Refreshes `obs/` from the live settings |
 
@@ -169,7 +171,7 @@ They are mine and won't work for you as they are:
 
 - **Script paths** point into `C:/Users/T-800/`. Add the scripts again under Tools > Scripts.
 - **Overlay paths** point into `D:/Videos/Overlays/`. Without a `D:` drive, set `OVERLAYS_DIR` and pick the files again in their sources.
-- **Camera and microphone:** select your own devices.
+- **Camera and microphone:** select your own devices. The camera values and name are in `set_camera.ps1`.
 - **Folders:** OBS is in `D:\Soft\obs-studio` (set `OBS_DIR`), recordings go to `D:\Videos\Streams` (Settings > Output), thumbnails to `D:\Videos\Thumbnails` (set `THUMBNAIL_DIR`), broadcast settings to `D:\Videos\StreamSettings` (set `STREAM_SETTINGS_DIR`).
 - **Screen size:** window size in the `fit_stream_window.lua` settings, badge position (`CentreX`, `Top`) in `status_badges.ps1`.
 - **Branding:** my name, links and artwork, in `overlays/` and `.claude/skills/stream-prep/`. The links are in `overlays/common.js`.

@@ -58,6 +58,10 @@ python3 -I "$here/overlays.py" "$settings" || echo "The overlay pages were not u
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$here/open_chrome.ps1")" ||
     echo "Could not open the stream browser; run open_chrome.ps1 yourself." >&2
 
+# A Windows restart or replugging resets the webcam, so it is set on every start.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$here/set_camera.ps1")" ||
+    echo "Set the camera yourself: Properties > Configure Video." >&2
+
 # For streams: the checklist and YouTube Studio, in Edge, which no scene captures. Opened
 # before OBS, so the window is already there to be placed when OBS starts.
 if [[ $profile == 'YouTube Streaming' ]]; then
