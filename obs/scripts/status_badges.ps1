@@ -6,6 +6,7 @@
 # before OBS's filters and it moves while OBS has the mic muted.
 # A line "@cam|x|y|width|height" draws a dashed box there: what the camera covers.
 # With a line "@keys|hold" the second row shows only while Ctrl+Alt is held.
+# A line "@frame|red" or "@frame|amber" colours the panel's edge.
 # It closes with OBS.
 # CentreX and Top: centred on the 2560 wide terminal and browser, below the
 # browser's tabs and address bar.
@@ -168,6 +169,7 @@ public class BadgeRow : Form {
     Rectangle warnBox;
     readonly KeyReveal reveal = new KeyReveal();
     bool holdKeys, revealed;
+    string frame = "";
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
 
     const int Padding_ = 9, Gap = 4, Tall = 30;
@@ -227,6 +229,11 @@ public class BadgeRow : Form {
         if (hold == holdKeys) return;
         holdKeys = hold;
         Arrange();
+    }
+    public void SetFrame(string colour) {
+        if (colour == frame) return;
+        frame = colour;
+        Invalidate();
     }
     int BarsFor(double db) {
         return Math.Max(0, Math.Min(Bars, (int)Math.Ceiling((db + 36) / 3.6)));
@@ -303,8 +310,12 @@ public class BadgeRow : Form {
     protected override void OnPaint(PaintEventArgs e) {
         // A panel that stands out on a black terminal and on a white page alike.
         e.Graphics.Clear(Color.FromArgb(72, 72, 86));
-        using (Pen edge = new Pen(Color.FromArgb(215, 215, 228), Border))
-            e.Graphics.DrawRectangle(edge, Border / 2, Border / 2, Width - Border, Height - Border);
+        // Thicker when coloured, to be seen from the corner of an eye.
+        Color colour = frame == "red" ? Color.FromArgb(255, 70, 70) : frame == "amber" ? Color.FromArgb(255, 176, 32)
+                     : Color.FromArgb(215, 215, 228);
+        int wide = frame == "" ? Border : 2 * Border;
+        using (Pen edge = new Pen(colour, wide))
+            e.Graphics.DrawRectangle(edge, wide / 2, wide / 2, Width - wide, Height - wide);
         for (int i = 0; i < boxes.Length; i++) {
             using (Brush brush = new SolidBrush(colours[i])) e.Graphics.FillRectangle(brush, boxes[i]);
             Rectangle words = boxes[i];
@@ -406,6 +417,7 @@ $timer.add_Tick({
     }
 
     $row.SetHold($lines -contains "@keys|hold")
+    $row.SetFrame($(if ($lines -contains "@frame|red") { "red" } elseif ($lines -contains "@frame|amber") { "amber" } else { "" }))
     $mic = @($lines | Where-Object { $_ -like "@mic|*" })
     if ($mic.Count) {
         $part = $mic[0].Split("|")

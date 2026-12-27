@@ -22,6 +22,7 @@ local state_file, token, last
 local show_keys = true
 local show_outline = true
 local hold_keys = true       -- the shortcuts only while Ctrl+Alt is held
+local break_since = nil      -- when the Privacy scene came on
 local talking_level = -20   -- dB: above this counts as talking
 
 local stream = { phase = "off", since = 0 }  -- off, starting, live, ending
@@ -218,6 +219,26 @@ local function camera_line(current)
     return line
 end
 
+-- On Privacy, how long the break has been.
+local function break_badge(current, time)
+    if not (current and current:find("Privacy")) then
+        break_since = nil
+        return nil
+    end
+    break_since = break_since or time
+    local s = math.floor((time - break_since) / 1000)
+    return string.format("amber|PRIVACY %d:%02d", math.floor(s / 60), s % 60)
+end
+
+-- The panel's edge: amber on Privacy, else red while what you do will be seen, live
+-- (from the start of the delay countdown) or in a recording.
+local function frame_line(on_break)
+    if on_break then return "@frame|amber" end
+    local recording_now = obs.obs_frontend_recording_active() and not obs.obs_frontend_recording_paused()
+    if recording_now or stream.phase == "starting" or stream.phase == "live" then return "@frame|red" end
+    return nil
+end
+
 -- Whether viewers see you: the big camera on Talk and Ending, the small one on Browser,
 -- Terminal and Files. F8 hides it, except on Ending.
 local function camera_badge(current)
@@ -288,7 +309,13 @@ function badge_lines()
     -- The lit shortcut names the scene; without one, or with the shortcuts put away,
     -- the top row has to. The same goes for paused music.
     local put_away = show_keys and hold_keys
-    if not lit or put_away then add(scene_badge(current)) end
+    local on_break = break_badge(current, time)
+    if on_break then
+        add(on_break)
+    elseif not lit or put_away then
+        add(scene_badge(current))
+    end
+    add(frame_line(on_break))
     if put_away then
         if music_paused() then add("amber|MUSIC OFF") end
         add("@keys|hold")
