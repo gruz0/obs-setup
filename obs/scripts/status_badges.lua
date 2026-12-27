@@ -104,10 +104,30 @@ local function add_music_keys(row)
     row[#row + 1] = paused and "+amber|↓ Music off" or "+dim|↓ Music"
 end
 
+-- F8, on the scenes where it matters: amber while that scene's camera is hidden.
+local function camera_key(current)
+    local scene_name, item_name
+    if current == "02 - Talk" then
+        scene_name, item_name = current, "Talk Camera + Frame"
+    elseif current == "03 - Browser" or current == "04 - Terminal" or current == "05 - Files" then
+        scene_name, item_name = "Shared Camera Group", "Camera Group"
+    end
+    local hidden = false
+    if scene_name then
+        local source = obs.obs_get_source_by_name(scene_name)
+        if source ~= nil then
+            local item = obs.obs_scene_find_source(obs.obs_scene_from_source(source), item_name)
+            hidden = item ~= nil and not obs.obs_sceneitem_visible(item)
+            obs.obs_source_release(source)
+        end
+    end
+    return hidden and "+amber|F8 Camera off" or "+dim|F8 Camera"
+end
+
 -- The second row, lines starting with "+": one entry for each numbered scene, as
 -- "01 - Privacy / Break" is on Ctrl+Alt+1. Also says whether the current scene is one.
 local function key_row(current, streaming_setup)
-    local row, lit = { "+label|Ctrl+Alt" }, false
+    local row, lit = { camera_key(current), "+label|Ctrl+Alt" }, false
     for _, name in ipairs(obs.obs_frontend_get_scene_names() or {}) do
         local number, label = name:match("^0*(%d+) %- ([^/]+)")
         if number then

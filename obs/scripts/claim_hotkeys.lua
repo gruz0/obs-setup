@@ -23,6 +23,8 @@ local KEYS = {                               -- keep in step with the shortcuts 
     0x28,                                    -- Down: pause or resume the music
     0x23,                                    -- End: panic, stop the stream and drop the delay
 }
+local NO_REPEAT = 0x4000
+local PLAIN_KEYS = { 0x77, 0x78 }            -- F8: camera, F9: recording (no Ctrl or Alt)
 local claimed = false
 
 -- Windows ties a claim to the thread that makes it, and drops it when OBS exits.
@@ -35,12 +37,17 @@ function claim_tick()
                 obs.script_log(obs.LOG_WARNING, string.format("Ctrl+Alt+0x%02X is taken by another program", vk))
             end
         end
+        for i, vk in ipairs(PLAIN_KEYS) do
+            if user32.RegisterHotKey(nil, 0x4F80 + i, NO_REPEAT, vk) == 0 then
+                obs.script_log(obs.LOG_WARNING, string.format("Key 0x%02X is taken by another program", vk))
+            end
+        end
     end
     while user32.PeekMessageW(message, nil, 0x312, 0x312, 1) ~= 0 do end -- discard WM_HOTKEY
 end
 
 function script_description()
-    return "Stops the Ctrl+Alt shortcuts used by OBS from also typing into the terminal or browser.\n"
+    return "Stops the shortcuts used by OBS from also typing into the terminal or browser.\n"
         .. "The keys are released when OBS closes."
 end
 
