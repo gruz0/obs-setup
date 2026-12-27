@@ -73,6 +73,7 @@ stream-tmux() {
 
 ## What the scripts do for me
 
+- **Recordings file themselves.** Close OBS and the session's videos move into a folder named by date and title, with the thumbnail, broadcast settings and chapter marks. Nothing is deleted.
 - **One command to start.** `./recording.sh` or `./streaming.sh`, each with its own profile.
 - **The broadcast form fills itself.** Title, description, thumbnail and the rest come from a saved folder.
 - **The title is on screen too.** The Talk and Starting pages show the title from that folder.
@@ -163,6 +164,7 @@ Desktop sound isn't captured, so anything played in a browser is silent for view
 | `overlays.py` | Copies them to `D:\Videos\Overlays` with today's title; `--background` redraws the background |
 | `recording.sh`, `streaming.sh` | Start OBS |
 | `broadcast.py`, `open_broadcast.ps1` | Save broadcast settings and pre-fill the dialog |
+| `organize.ps1` | After OBS closes, moves that session's recordings into their own folder |
 | `set_camera.ps1` | Sets the webcam; `-WhiteBalance 4500` overrides the choice by the clock |
 | `open_chrome.ps1` | Opens the stream browser: its own profile, window named `stream-chrome` |
 | `export.py` | Refreshes `obs/` from the live settings |

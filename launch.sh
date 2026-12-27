@@ -71,6 +71,15 @@ if [[ $profile == 'YouTube Streaming' ]]; then
         echo "Could not open Edge; open the checklist yourself." >&2
 fi
 
+# Files the recordings into a folder once OBS closes.
+organize=$(wslpath -w "$here/organize.ps1")
+organize_args="-NoProfile -ExecutionPolicy Bypass -File \"$organize\""
+if [[ -n $settings ]]; then
+    folder=$settings
+    [[ $folder == [A-Za-z]:* ]] || folder=$(wslpath -w "$folder")
+    organize_args+=" -Settings \"${folder%\\}\""
+fi
+
 args="--profile \"$profile\" --collection \"$collection\" --scene \"$scene\""
 # Start through PowerShell so OBS stays open when this terminal closes.
 # Scene names must be plain ASCII: OBS garbles other characters in its options.
@@ -79,7 +88,8 @@ args="--profile \"$profile\" --collection \"$collection\" --scene \"$scene\""
 powershell.exe -NoProfile -Command \
     "\$env:NVAFX_SDK_DIR = [Environment]::GetEnvironmentVariable('NVAFX_SDK_DIR', 'Machine')
      if (-not \$env:NVAFX_SDK_DIR) { 'WARNING: NVIDIA Audio Effects SDK not found, the mic has no noise removal.' }
-     Start-Process '$obs_dir\\obs64.exe' -WorkingDirectory '$obs_dir' -ArgumentList '${args//\'/\'\'}'"
+     \$obs = Start-Process '$obs_dir\\obs64.exe' -WorkingDirectory '$obs_dir' -ArgumentList '${args//\'/\'\'}' -PassThru
+     Start-Process powershell.exe -WindowStyle Hidden -ArgumentList ('${organize_args//\'/\'\'} -ObsPid ' + \$obs.Id)"
 
 echo "Starting OBS: $profile, scene $scene"
 
