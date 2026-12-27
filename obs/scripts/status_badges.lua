@@ -165,12 +165,16 @@ local function add_music_keys(row)
     row[#row + 1] = paused and "+amber|↓ Music off" or "+dim|↓ Music"
 end
 
+local function has_small_camera(current)
+    return current == "03 - Browser" or current == "04 - Terminal" or current == "05 - Files"
+end
+
 -- F8, on the scenes where it matters: amber while that scene's camera is hidden.
 local function camera_key(current)
     local scene_name, item_name
     if current == "02 - Talk" then
         scene_name, item_name = current, "Talk Camera + Frame"
-    elseif current == "03 - Browser" or current == "04 - Terminal" or current == "05 - Files" then
+    elseif has_small_camera(current) then
         scene_name, item_name = "Shared Camera Group", "Camera Group"
     end
     local hidden = false
@@ -202,6 +206,7 @@ local function key_row(current, streaming_setup)
     end
     row[#row + 1] = "+dim|M Mic"
     row[#row + 1] = "+dim|B Mark"
+    if has_small_camera(current) then row[#row + 1] = "+dim|↑ Move cam" end
     add_music_keys(row)
     -- Stop the stream and drop the delay. Only the streaming profile has it bound.
     if streaming_setup then row[#row + 1] = "+panic|End Panic" end

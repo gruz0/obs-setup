@@ -82,6 +82,7 @@ stream-tmux() {
 - **Scenes follow my focus** between browser, terminal and files, but never leave Privacy, Starting or Ending on their own.
 - **Music comes from OBS**, not a browser: shuffled [StreamBeats](https://streambeats.com) synthwave on every scene.
 - **Good moments are one key away.** Ctrl+Alt+B notes where you are in the video, 30 seconds back since you press late, in a `.markers.txt` next to the recording. The panel confirms it.
+- **The camera gets out of the way.** Ctrl+Alt+Up moves the small camera to the top right when it covers something, and back.
 - **Shortcuts stay in OBS.** Ctrl+Alt+M doesn't also type into the terminal.
 - **Badges I can't miss**, so I don't talk into a muted mic or forget I'm recording, with the camera, scene, mark and music shortcuts underneath and the current scene lit. The camera and music keys turn amber while off.
 
@@ -119,6 +120,7 @@ The preview stays on top, so I always see what is going out.
 | Ctrl+Alt+Left / Right | Previous or next music track |
 | Ctrl+Alt+Down | Pause or resume the music |
 | Ctrl+Alt+End | **Panic:** stop the stream and drop the delayed part viewers haven't seen (streaming profile) |
+| Ctrl+Alt+Up | Move the small camera between the bottom and top right (Browser, Terminal and Files). It stays there until the next press |
 | F8 | Show or hide the camera |
 | F9 | Start or stop recording |
 
@@ -236,7 +238,8 @@ That makes a dated folder in `D:\Videos\StreamSettings`. Start with it and OBS o
 |---|---|
 | `fit_stream_window.lua` | Sizes Chrome, Edge, Terminal, File Explorer and Photos when OBS starts, and Explorer and Photos whenever you focus them (Edge 1 px narrower, or Chrome stops drawing underneath it and the stream freezes), then puts OBS to their right and keeps it on screen, as the delay countdown would widen it |
 | `scene_switcher.lua` | Follows the focused window. Keep OBS's built-in Automatic Scene Switcher stopped: it would switch away from Privacy, Starting and Ending |
-| `claim_hotkeys.lua` | Claims Ctrl+Alt 0-7, number pad, M, F, B, End, Left, Right and Down, plus F8 and F9, while OBS is open. If you change shortcuts in OBS, change its list too |
+| `claim_hotkeys.lua` | Claims Ctrl+Alt 0-7, number pad, M, F, B, End and the four arrows, plus F8 and F9, while OBS is open. If you change shortcuts in OBS, change its list too |
+| `camera_corner.lua` | Moves the small camera between the bottom and top right corners |
 | `status_badges.lua` and `.ps1` | Draw the badges: setup, mic, recording time, stream state, dropped frames, and the scene shortcuts with the current one lit, plus the panic key in the streaming setup. With a delay they count down until viewers see the start and the end |
 
 ## Saving changes back
