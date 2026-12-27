@@ -135,6 +135,10 @@ The preview stays on top, so I always see what is going out.
 
 YouTube plays 4:2:0, so coloured text looks a bit softer there than in the local file.
 
+### Audio tracks
+
+Recordings have two. Track 1 is what the stream hears: mic and music. Track 2 is the mic alone, for editing tools that look for pauses, such as `pare --audio-track 2`. What they make from track 2 has no music.
+
 ### Microphone
 
 A USB condenser mic, spoken into from the side with the volume knob, 10-15 cm away, pop filter on.
