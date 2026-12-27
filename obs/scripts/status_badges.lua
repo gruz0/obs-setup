@@ -21,6 +21,7 @@ local MUSIC = "Music"
 local state_file, token, last
 local show_keys = true
 local show_outline = true
+local hold_keys = true       -- the shortcuts only while Ctrl+Alt is held
 local talking_level = -20   -- dB: above this counts as talking
 
 local stream = { phase = "off", since = 0 }  -- off, starting, live, ending
@@ -175,12 +176,19 @@ function mark_moment(pressed)
     obs.script_log(obs.LOG_INFO, "marked " .. video_time(at))
 end
 
--- The music keys. Lit in amber while paused, so it is not left off by mistake.
-local function add_music_keys(row)
+-- nil without a music source.
+local function music_paused()
     local source = obs.obs_get_source_by_name(MUSIC)
-    if source == nil then return end
+    if source == nil then return nil end
     local paused = obs.obs_source_media_get_state(source) == obs.OBS_MEDIA_STATE_PAUSED
     obs.obs_source_release(source)
+    return paused
+end
+
+-- The music keys. Lit in amber while paused, so it is not left off by mistake.
+local function add_music_keys(row)
+    local paused = music_paused()
+    if paused == nil then return end
     row[#row + 1] = "+dim|← → Track"
     row[#row + 1] = paused and "+amber|↓ Music off" or "+dim|↓ Music"
 end
@@ -277,8 +285,14 @@ function badge_lines()
     add(camera_line(current))
     local keys, lit = {}, false
     if show_keys then keys, lit = key_row(current, streaming_setup) end
-    -- The lit shortcut names the scene; without one the top row has to.
-    if not lit then add(scene_badge(current)) end
+    -- The lit shortcut names the scene; without one, or with the shortcuts put away,
+    -- the top row has to. The same goes for paused music.
+    local put_away = show_keys and hold_keys
+    if not lit or put_away then add(scene_badge(current)) end
+    if put_away then
+        if music_paused() then add("amber|MUSIC OFF") end
+        add("@keys|hold")
+    end
     add(warning)
     if time < marks.hide_at then add(marks.flash) end
     for _, key in ipairs(keys) do add(key) end
@@ -322,12 +336,14 @@ end
 function script_defaults(settings)
     obs.obs_data_set_default_bool(settings, "show_keys", true)
     obs.obs_data_set_default_bool(settings, "show_outline", true)
+    obs.obs_data_set_default_bool(settings, "hold_keys", true)
     obs.obs_data_set_default_int(settings, "talking_level", -20)
 end
 
 function script_properties()
     local properties = obs.obs_properties_create()
     obs.obs_properties_add_bool(properties, "show_keys", "Show the scene shortcuts under the badges")
+    obs.obs_properties_add_bool(properties, "hold_keys", "Show them only while I hold Ctrl+Alt")
     obs.obs_properties_add_bool(properties, "show_outline", "Outline on screen where the camera covers the window")
     obs.obs_properties_add_int_slider(properties, "talking_level", "Talking level (dB)", -35, -5, 1)
     return properties
@@ -342,6 +358,7 @@ end
 function script_update(settings)
     show_keys = obs.obs_data_get_bool(settings, "show_keys")
     show_outline = obs.obs_data_get_bool(settings, "show_outline")
+    hold_keys = obs.obs_data_get_bool(settings, "hold_keys")
     talking_level = obs.obs_data_get_int(settings, "talking_level")
 end
 

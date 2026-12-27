@@ -5,6 +5,7 @@
 # meter and the mic warnings. The level is read from Windows, so it is the mic
 # before OBS's filters and it moves while OBS has the mic muted.
 # A line "@cam|x|y|width|height" draws a dashed box there: what the camera covers.
+# With a line "@keys|hold" the second row shows only while Ctrl+Alt is held.
 # It closes with OBS.
 # CentreX and Top: centred on the 2560 wide terminal and browser, below the
 # browser's tabs and address bar.
@@ -98,6 +99,19 @@ public class MicWatch {
     }
 }
 
+// Whether the shortcuts show: from a short hold of Ctrl+Alt until just after letting go.
+public class KeyReveal {
+    // AltGr is Ctrl+Alt to Windows, so typing with it must not open them.
+    const long Hold = 250, Linger = 1200;
+    long down = -1, until = -1;
+    public bool Update(bool held, long ms) {
+        if (!held) down = -1;
+        else if (down < 0) down = ms;
+        if (held && ms - down >= Hold) until = ms + Linger;
+        return ms < until;
+    }
+}
+
 // A dashed box on screen where the camera covers the window in the video. Only a
 // 1 px line is drawn, so the text there stays readable, and clicks pass through it.
 public class CameraOutline : Form {
@@ -152,6 +166,9 @@ public class BadgeRow : Form {
     double threshold = -20;
     int mic = -1, shownBars, middle, high;
     Rectangle warnBox;
+    readonly KeyReveal reveal = new KeyReveal();
+    bool holdKeys, revealed;
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
 
     const int Padding_ = 9, Gap = 4, Tall = 30;
     const int Border = 2, Frame = Border + 4;   // light edge, then dark margin
@@ -206,6 +223,11 @@ public class BadgeRow : Form {
         threshold = thresholdDb;
     }
     // From -36 dB: a mic hisses at about -29, which should look nearly empty.
+    public void SetHold(bool hold) {
+        if (hold == holdKeys) return;
+        holdKeys = hold;
+        Arrange();
+    }
     int BarsFor(double db) {
         return Math.Max(0, Math.Min(Bars, (int)Math.Ceiling((db + 36) / 3.6)));
     }
@@ -214,8 +236,11 @@ public class BadgeRow : Form {
         string next = micState == "" ? "" : watch.Update(peak, micState, threshold, clock.ElapsedMilliseconds);
         int level = peak > 0 ? BarsFor(20 * Math.Log10(peak)) : 0;
         level = Math.Max(level, shownBars - 1);   // fall slowly enough to see
-        if (next != warning) {
+        bool ctrlAlt = (GetAsyncKeyState(0x11) & 0x8000) != 0 && (GetAsyncKeyState(0x12) & 0x8000) != 0;
+        bool open = reveal.Update(ctrlAlt, clock.ElapsedMilliseconds);
+        if (next != warning || (holdKeys && open != revealed)) {
             warning = next;
+            revealed = open;
             shownBars = level;
             Arrange();
         } else if (level != shownBars) {
@@ -251,14 +276,14 @@ public class BadgeRow : Form {
         mic = Array.FindIndex(texts, t => t.StartsWith("MIC "));
         int first, second;
         boxes = Line(texts, font, Padding_, Frame, Tall, mic, out first);
-        keyBoxes = Line(keys, small, KeyPadding, Frame + Tall + Gap, KeyTall, -1, out second);
+        keyBoxes = Line(!holdKeys || revealed ? keys : new string[0], small, KeyPadding, Frame + Tall + Gap, KeyTall, -1, out second);
         int inner = Math.Max(first, second);
         int warn = warning == "" ? 0 : TextRenderer.MeasureText(warning, big).Width + 4 * Padding_;
         inner = Math.Max(inner, warn);
         for (int i = 0; i < boxes.Length; i++) boxes[i].Offset(Frame + (inner - first) / 2, 0);
         for (int i = 0; i < keyBoxes.Length; i++) keyBoxes[i].Offset(Frame + (inner - second) / 2, 0);
         int total = inner + 2 * Frame;
-        int height = Tall + (keys.Length > 0 ? Gap + KeyTall : 0) + 2 * Frame;
+        int height = Tall + (keyBoxes.Length > 0 ? Gap + KeyTall : 0) + 2 * Frame;
         if (warn > 0) {
             warnBox = new Rectangle(Frame, height - Frame + Gap, inner, WarnTall);
             height += Gap + WarnTall;
@@ -380,6 +405,7 @@ $timer.add_Tick({
         $outline.Hide()
     }
 
+    $row.SetHold($lines -contains "@keys|hold")
     $mic = @($lines | Where-Object { $_ -like "@mic|*" })
     if ($mic.Count) {
         $part = $mic[0].Split("|")
