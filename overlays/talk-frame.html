@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- The animated frame around the big camera (1066.667px square at 128, 194.667).
+     Browser Source 2560x1440 at 0,0, above the camera. -->
+<html lang="en"><head><meta charset="utf-8"><title>Mostly Shipping - Camera frame</title>
+<link rel="stylesheet" href="common.css">
+<style>
+svg { position: absolute; left: 117.333px; top: 184px; overflow: visible; }
+.orbit { animation: orbit 22s linear infinite; }
+@keyframes orbit { to { stroke-dashoffset: -4309; } }
+</style></head><body>
+<svg width="1088" height="1088" viewBox="0 0 1088 1088" fill="none">
+  <rect x="3" y="3" width="1082" height="1082" stroke="#e4ac5c" stroke-opacity=".18" stroke-width="1.5"/>
+  <rect x="5.5" y="5.5" width="1077" height="1077" stroke="#e4ac5c" stroke-opacity=".7" stroke-width="2"/>
+  <rect class="orbit" x="5.5" y="5.5" width="1077" height="1077" stroke="#f8edd5" stroke-width="4" stroke-dasharray="180 4128"/>
+  <path d="M5.5 64V5.5H64 M1024 1082.5H1082.5V1024" stroke="#e4ac5c" stroke-width="4"/>
+</svg>
+</body></html>

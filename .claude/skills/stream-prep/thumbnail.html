@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; }
+  body { background: #1c1c1e; color: #f8edd5; font-family: Arial, Helvetica, sans-serif; position: relative; }
+  .brand { position: absolute; left: 64px; top: 52px; font-size: 34px; font-weight: bold; letter-spacing: 3px; }
+  .brand span { color: #e4ac5c; }
+  .kicker { position: absolute; right: 56px; top: 48px; padding: 10px 24px; border: 3px solid #e4ac5c;
+            border-radius: 40px; color: #e4ac5c; font-size: 28px; font-weight: bold; letter-spacing: 2px; }
+  .kicker:empty { display: none; }
+  .box { position: absolute; left: 64px; top: 140px; width: 670px; height: 450px;
+         display: flex; flex-direction: column; justify-content: center; }
+  h1 { font-family: "Arial Black", Arial, sans-serif; font-size: 128px; line-height: 1.04; }
+  .bar { margin-top: 34px; width: 420px; height: 14px; border-radius: 7px; background: #e4ac5c; }
+  .foot { position: absolute; left: 64px; bottom: 48px; font-size: 30px; color: #b9b8aa; }
+  .foot b { color: #e4ac5c; }
+  /* The cat is cut flat on its right side, so it sits against the edge. The other sides fade out. */
+  .cat { position: absolute; right: 0; bottom: 60px; width: 540px;
+         -webkit-mask-image: linear-gradient(to right, transparent, #000 7%), linear-gradient(to bottom, transparent, #000 4%, #000 95%, transparent);
+         -webkit-mask-composite: source-in; }
+</style>
+<div class="brand"><span>&gt;_</span> MOSTLY SHIPPING</div>
+<div class="kicker">{{KICKER}}</div>
+<div class="box"><h1 id="title">{{TITLE}}</h1><div class="bar"></div></div>
+<img class="cat" src="cat.png" alt="">
+<div class="foot"><b>with Alex Kadyrov</b> &nbsp;·&nbsp; Building software with AI. Mostly.</div>
+<script>
+  // Shrink the headline until it fits its box.
+  const title = document.getElementById("title"), box = title.parentElement;
+  let size = 128;
+  while (size > 48 && (title.scrollWidth > title.clientWidth || title.offsetHeight > box.clientHeight - 60)) {
+    size -= 4;
+    title.style.fontSize = size + "px";
+  }
+</script>

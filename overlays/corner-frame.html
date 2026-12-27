@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- The frame and name tag around the small camera (426.667px square at 2080, 938.667).
+     Browser Source 2560x1440 at 0,0, above the camera and the window capture. -->
+<html lang="en"><head><meta charset="utf-8"><title>Mostly Shipping - Corner camera</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="common.css">
+<style>
+svg { position: absolute; left: 2064px; top: 922.667px; overflow: visible; }
+.orbit { animation: orbit 16s linear infinite; }
+@keyframes orbit { to { stroke-dashoffset: -1739; } }
+.tag { position: absolute; left: 2080px; top: 1374px; width: 426.667px; height: 52px; display: flex;
+    align-items: center; justify-content: center; gap: 16px; background: var(--ink); border-radius: 8px;
+    border: 2px solid rgba(228, 172, 92, .45); font-size: 32px; font-weight: 800; letter-spacing: 2px; }
+.tag .mono { color: var(--amber); font-weight: 400; }
+</style></head><body>
+<svg width="459" height="459" viewBox="0 0 459 459" fill="none">
+  <path d="M6 6H453V453H6Z M16 16V442.667H442.667V16Z" fill="#191a18" fill-rule="evenodd"/>
+  <rect x="11" y="11" width="436.667" height="436.667" stroke="#e4ac5c" stroke-opacity=".45" stroke-width="2"/>
+  <rect class="orbit" x="11" y="11" width="436.667" height="436.667" stroke="#fbe6be" stroke-width="4" stroke-dasharray="110 1637" stroke-linecap="round"/>
+  <path d="M11 45V11H45 M414 447.667H447.667V414" stroke="#e4ac5c" stroke-width="4"/>
+</svg>
+<div class="tag"><span class="mono">&gt;_</span>MOSTLY SHIPPING</div>
+</body></html>

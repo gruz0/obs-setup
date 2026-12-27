@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before You Go Live · Mostly Shipping</title>
+<link rel="stylesheet" href="../../../overlays/fonts.css">
+<style>
+/* The colours, fonts and labels of the stream pages in overlays/. */
+:root{color-scheme:dark;--ink:#191a18;--panel:#1e1f1b;--raised:#282923;--line:#37332a;--edge:#6c5735;
+ --cream:#f8edd5;--amber:#e4ac5c;--muted:#bdbbad;--dim:#918f82;--red:#edab91;
+ --sans:'Inter','Segoe UI',Arial,sans-serif;--mono:'JetBrains Mono',Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 22% 54%,#24251f 0,transparent 64%),var(--ink);color:var(--cream);font:15px/1.55 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+button:disabled{cursor:default;opacity:.5}
+a{color:var(--amber)}
+[hidden]{display:none!important}
+
+.app{max-width:1600px;margin:auto;padding:28px 36px 36px}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:18px}
+.wordmark{font-size:20px;font-weight:800;letter-spacing:2px}
+.wordmark span{font-family:var(--mono);font-weight:400;letter-spacing:0;color:var(--amber);margin-right:11px}
+.chip{font:13px var(--mono);color:var(--amber);border:1px solid var(--edge);border-radius:40px;padding:5px 14px}
+.mast-actions{display:flex;align-items:center;gap:10px}
+.save-status{font:12px var(--mono);color:var(--dim);margin-right:10px}
+.save-status.warn{color:var(--red)}
+.btn{border:1px solid var(--line);border-radius:6px;padding:9px 15px;background:transparent;font:13px var(--mono);display:inline-flex;gap:9px;align-items:center;justify-content:center;white-space:nowrap}
+.btn:hover{background:var(--raised);border-color:var(--edge)}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.btn.primary:hover{background:#efbd74}
+.btn.subtle{border-color:transparent;color:var(--muted)}
+.btn.subtle:hover{color:var(--cream)}
+
+.eyebrow,.small-label,.nav-title,.aside-title,.aside-block h3{font:13px var(--mono);color:var(--amber)}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:40px;padding:30px 0 26px}
+.eyebrow{margin-bottom:8px}
+.hero h1{font-size:46px;line-height:1.1;letter-spacing:-.04em;font-weight:800;margin:0 0 9px}
+.hero h1::after{content:".";color:var(--amber)}
+.hero p{color:var(--muted);margin:0}
+.progress-block{width:350px;flex:none;white-space:nowrap}
+.progress-label{display:flex;justify-content:space-between;align-items:end;margin-bottom:9px;font-family:var(--mono)}
+.progress-label strong{font-size:32px;font-weight:400}
+.progress-label strong small{font-size:17px;color:var(--muted)}
+.progress-label>span{font-size:12px;color:var(--muted)}
+.track{height:4px;background:var(--line);overflow:hidden}
+.track span{display:block;background:var(--amber);height:100%;width:0;transition:width .25s}
+.progress-note{font:12px var(--mono);color:var(--dim);margin-top:9px}
+
+.banner{border:1px solid var(--edge);background:var(--raised);border-radius:6px;padding:11px 15px;margin-bottom:18px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.session-strip{display:flex;gap:24px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 18px;margin-bottom:24px}
+.date{min-width:150px;border-right:1px solid var(--line);padding-right:22px}
+.date strong{font:14px var(--mono);font-weight:400}
+.small-label{display:block;margin-bottom:4px}
+.goal-wrap{flex:1;min-width:0}
+.goal{width:100%;background:transparent;border:0;border-bottom:1px solid transparent;padding:2px 0;font-size:16px}
+.goal:focus{outline:none;border-bottom-color:var(--amber)}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+.session-badge{border:1px solid var(--edge);border-radius:40px;padding:5px 13px;color:var(--amber);font:13px var(--mono);white-space:nowrap}
+
+.workspace{display:grid;grid-template-columns:230px minmax(0,1fr) 280px;gap:28px;align-items:start}
+.nav-title{margin:2px 0 13px 10px}
+.nav-list{display:flex;flex-direction:column;gap:4px}
+.nav-item{border:0;border-left:3px solid transparent;background:transparent;padding:11px 10px;display:flex;align-items:center;gap:11px;text-align:left;width:100%;min-height:46px}
+.nav-item:hover{background:var(--raised)}
+.nav-item.active{background:var(--raised);border-left-color:var(--amber)}
+.nav-number,.nav-count{font:12px var(--mono);color:var(--dim)}
+.nav-number{width:20px;flex:none}
+.nav-text{font-size:14px;flex:1}
+.nav-item.active .nav-text,.nav-item.active .nav-number,.nav-item.complete .nav-count{color:var(--amber)}
+.nav-note{color:var(--dim);font:12px/1.7 var(--mono);margin:20px 10px 0}
+.nav-bottom{margin-top:20px;padding:14px 10px;border-top:1px solid var(--line)}
+.nav-bottom button{padding-left:0}
+
+.main{min-width:0}
+.phase-switch{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.switches{display:flex;gap:3px;background:var(--panel);padding:4px;border-radius:7px}
+.phase-btn{border:0;border-radius:5px;background:transparent;color:var(--muted);padding:6px 12px;font:13px var(--mono)}
+.phase-btn.active{background:var(--amber);color:var(--ink)}
+.remaining-label{display:flex;gap:8px;align-items:center;color:var(--muted);font:12px var(--mono);cursor:pointer}
+.remaining-label input{accent-color:var(--amber);width:14px;height:14px}
+
+/* The amber corners of the camera frame. */
+.check-panel{position:relative;border:1px solid var(--edge);background:var(--panel)}
+.check-panel::before,.check-panel::after{content:"";position:absolute;width:44px;height:44px;border:0 solid var(--amber);pointer-events:none}
+.check-panel::before{left:-1px;top:-1px;border-width:3px 0 0 3px}
+.check-panel::after{right:-1px;bottom:-1px;border-width:0 3px 3px 0}
+.section-head{padding:22px 26px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px}
+.section-head h2{font-size:28px;line-height:1.2;letter-spacing:-.03em;font-weight:800;margin:0 0 6px}
+.section-head p{font-size:14px;color:var(--muted);margin:0}
+.section-icon{font:28px var(--mono);color:var(--amber);opacity:.55}
+.checks{padding:0 26px}
+.check-row{display:flex;align-items:flex-start;gap:14px;padding:17px 0;border-bottom:1px solid var(--line)}
+.check-row:last-child{border-bottom:0}
+.task-check{flex:none;width:21px;height:21px;margin-top:2px}
+.task-check input{appearance:none;width:21px;height:21px;border:1px solid var(--edge);border-radius:4px;background:var(--ink);margin:0;display:block;cursor:pointer}
+.task-check input:checked{background:var(--amber);border-color:var(--amber)}
+.task-check input:checked::after{content:"";display:block;border:solid var(--ink);border-width:0 2px 2px 0;width:5px;height:10px;transform:rotate(45deg);margin:3px 0 0 7px}
+.task-content{min-width:0;flex:1}
+.task-title{display:block;font-size:15px;font-weight:600;line-height:1.5;cursor:pointer}
+.task-detail{display:block;font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.65}
+.task-detail code,.task-detail kbd{font:12.5px var(--mono);color:var(--amber);background:var(--raised);border-radius:3px;padding:1px 5px}
+.task-detail kbd{border:1px solid var(--edge);white-space:nowrap}
+.check-row.checked .task-title,.check-row.checked .task-detail{color:var(--dim)}
+.task-edit{border:0;background:transparent;color:var(--dim);font-size:16px;padding:0 3px;opacity:0;line-height:24px}
+.check-row:hover .task-edit,.task-edit:focus{opacity:1}
+.tag{font:10px var(--mono);border:1px solid var(--edge);color:var(--amber);padding:2px 6px;border-radius:20px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.checked .tag{opacity:.5}
+.empty-state{padding:35px 12px;text-align:center;color:var(--muted)}
+.empty-state b{display:block;color:var(--amber);font-weight:600;font-size:18px;margin-bottom:8px}
+.panel-footer{border-top:1px solid var(--line);padding:14px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.section-progress{font:12px var(--mono);color:var(--muted)}
+.below-panel{display:flex;justify-content:space-between;margin-top:12px;gap:10px;align-items:center}
+.below-panel .btn{padding:5px 0}
+.help-copy{font:12px var(--mono);color:var(--dim);margin:0}
+
+.aside{border-left:1px solid var(--line);padding-left:24px}
+.aside-title{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}
+.aside-title button{border:0;background:transparent;color:var(--muted);font:12px var(--mono);padding:0}
+.hotkey{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font:13px var(--mono)}
+.hotkey:last-child{border:0}
+.hotkey-name{color:var(--amber)}
+.keycaps{text-align:right}
+.aside-block{margin-top:22px;padding-top:19px;border-top:1px solid var(--line)}
+.aside-block h3{margin:0 0 11px;font-weight:400}
+.aside-block p{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 10px}
+.aside-block strong{color:var(--cream);font-weight:600}
+.aside-block details summary{cursor:pointer;font:12px var(--mono);color:var(--muted)}
+.aside-block details p{margin-top:10px}
+.note-field{width:100%;resize:vertical;min-height:85px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:13px}
+
+.ready-panel{display:flex;align-items:center;gap:18px;border:1px solid var(--amber);background:var(--raised);border-radius:8px;padding:14px 20px;margin-bottom:14px}
+.ready-panel img{width:92px;flex:none}
+.ready-panel h2{font-size:22px;line-height:1.3;letter-spacing:-.03em;margin:0 0 4px;font-weight:800}
+.ready-panel p{font-size:13px;color:var(--muted);margin:0}
+.footer{display:flex;justify-content:space-between;gap:20px;margin-top:28px;border-top:1px solid var(--line);padding-top:16px;color:var(--dim);font:12px var(--mono)}
+.footer .signature{color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:var(--cream);color:var(--ink);border-radius:8px;box-shadow:0 8px 40px #0007;padding:12px 18px;z-index:50;max-width:calc(100vw - 30px);display:flex;gap:15px;align-items:center;font-size:13px}
+.toast button{background:transparent;color:var(--ink);font-weight:700;border:0;text-decoration:underline;padding:0;white-space:nowrap}
+dialog{color:var(--cream);background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:0;width:min(580px,calc(100vw - 32px));max-height:86vh;overflow:auto}
+dialog::backdrop{background:#0d0e0cc4;backdrop-filter:blur(4px)}
+.dialog-head{padding:22px 24px 16px;border-bottom:1px solid var(--line);display:flex;align-items:start;justify-content:space-between;gap:15px}
+.dialog-head h2{font-size:22px;letter-spacing:-.03em;margin:0 0 5px;font-weight:800}
+.dialog-head p{font-size:13px;color:var(--muted);margin:0}
+.close-btn{border:0;background:transparent;font-size:24px;color:var(--muted);padding:0 4px;line-height:1}
+.dialog-body{padding:20px 24px}
+.form-label{font:13px var(--mono);display:block;margin:0 0 7px}
+.field{display:block;width:100%;background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 11px;font-size:13px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 17px}
+.form-row{margin-bottom:17px}
+.form-hint{color:var(--muted);font-size:12px;line-height:1.6;margin:7px 0 0}
+.dialog-actions{display:flex;justify-content:space-between;gap:10px;padding:16px 24px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--panel)}
+.dialog-actions>div{display:flex;gap:7px}
+.form-separator{border-top:1px solid var(--line);margin:22px 0 18px}
+.danger{color:var(--red)}
+.file-input{display:none}
+.settings-link{font:12px var(--mono);border:0;background:transparent;padding:0;color:var(--amber);cursor:pointer}
+
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Keep the shell in the viewport; scroll only the content that needs it. */
+@media screen{
+ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+ .app{width:100%;max-width:1920px;height:100vh;height:100dvh;padding:22px 32px 16px;display:flex;flex-direction:column;overflow:hidden}
+ .mast,.hero,.banner,.session-strip,.footer{flex:none}
+ .hero{padding:20px 0 18px}
+ .session-strip{margin-bottom:20px}
+ .banner{margin-bottom:12px}
+ .workspace{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .nav{min-height:0;overflow-y:auto;overflow-x:hidden}
+ .main{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+ .phase-switch,.ready-panel,.below-panel{flex:none}
+ .phase-switch{margin-bottom:13px}
+ #panels{flex:1;min-height:0;overflow:hidden}
+ #panels:not(.all-sections)>.check-panel{height:100%;display:flex;flex-direction:column}
+ .section-head,.panel-footer{flex:none}
+ .checks{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-padding:12px}
+ #panels.all-sections{overflow-y:auto;overflow-x:hidden;padding-right:8px;scroll-padding:8px}
+ #panels.all-sections .checks{overflow:visible}
+ #panels.all-sections>.check-panel:last-child{margin-bottom:0!important}
+ .aside{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:10px}
+ .note-field{resize:none;height:96px}
+ .footer{margin-top:15px;padding-top:11px}
+ .nav,.checks,.aside,#panels,.workspace,dialog{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+ .task-title,.task-detail{overflow-wrap:anywhere}
+ .task-detail kbd{white-space:normal}
+ .checks:focus-visible,.aside:focus-visible{outline:1px solid var(--amber);outline-offset:-3px}
+}
+@media screen and (max-height:720px){
+ .app{padding-top:12px;padding-bottom:10px}
+ .mast{padding-bottom:10px}.hero{padding:12px 0}.hero h1{font-size:28px;margin-bottom:4px}
+ .eyebrow{margin-bottom:4px}.session-strip{padding-top:8px;padding-bottom:8px;margin-bottom:12px}
+ .footer{margin-top:10px;padding-top:8px}.section-head{padding-top:12px;padding-bottom:12px}
+ .ready-panel{padding:8px 16px;margin-bottom:10px}.ready-panel img{width:60px}.ready-panel h2{font-size:17px}
+}
+@media print{body{background:white;color:black}.app{max-width:none;padding:0}.mast-actions,.nav,.aside,.phase-switch,.below-panel,.panel-footer,.footer,.session-badge,.task-edit,.toast,.progress-block,.ready-panel{display:none!important}.workspace{display:block}.check-panel{border-color:#aaa}.check-row,.section-head{break-inside:avoid}.task-title,.section-head h2{color:black!important}.task-detail,.section-head p{color:#444!important}.tag{border-color:#aaa;color:#555}.session-strip{background:white;border-color:#aaa}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="mast"><div class="brand"><div class="wordmark"><span>&gt;_</span>MOSTLY SHIPPING</div><span class="chip">stream check</span></div><div class="mast-actions"><span class="save-status" id="save-status">Saved on this browser</span><button class="btn" id="settings-open">Settings</button><button class="btn" id="new-session">↻ New session</button></div></header>
+ <section class="hero"><div><div class="eyebrow" id="hero-eyebrow">// a few minutes before the build</div><h1 id="hero-title">Before you go live</h1><p id="hero-subtitle">Clear the distractions. Check the frame. Then ship something.</p></div><div class="progress-block"><div class="progress-label"><strong><span id="progress-done">0</span> <small>/ <span id="progress-total">0</span> checked</small></strong><span id="progress-state">GETTING READY</span></div><div class="track" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track"><span id="progress-fill"></span></div><div class="progress-note" id="progress-note">One thing at a time.</div></div></section>
+ <div class="banner" id="stale-banner" hidden><span id="stale-text"></span><button class="settings-link" id="stale-reset">Start a new session</button></div>
+ <div class="banner" id="storage-banner" hidden><span>Browser storage is unavailable. This page still works, but your checks will not survive closing it. Export a backup from Settings.</span></div>
+ <section class="session-strip" aria-label="Session plan"><div class="date"><span class="small-label">// session</span><strong id="session-date"></strong></div><div class="goal-wrap"><label class="small-label" for="goal">// today’s one thing to ship</label><input class="goal" id="goal" maxlength="180" placeholder="e.g. Get the onboarding flow working" autocomplete="off"></div><span class="session-badge">2560 × 1440</span></section>
+ <div class="workspace">
+  <nav class="nav" aria-label="Checklist sections"><div class="nav-title">// preflight</div><div class="nav-list" id="section-nav"></div><p class="nav-note">The checks stay yours.<br>Edit a row or add anything your routine needs.</p><div class="nav-bottom"><button class="btn subtle" id="show-all">View all checks ↗</button></div></nav>
+  <main class="main" id="main-content"><div class="phase-switch"><div class="switches" role="group" aria-label="Checklist phase"><button class="phase-btn active" id="phase-pre" aria-pressed="true">Before stream</button><button class="phase-btn" id="phase-post" aria-pressed="false">After stream</button></div><label class="remaining-label"><input type="checkbox" id="remaining">Only remaining</label></div><div class="ready-panel" id="ready-panel" hidden role="status"><img src="../../../overlays/cat.png" alt=""><div><h2 id="ready-title">Preflight complete.</h2><p id="ready-copy"></p></div></div><div id="panels"></div><div class="below-panel"><button class="btn subtle" id="add-task">＋ Add a check</button><p class="help-copy">Your confirmations, saved locally. No account needed.</p></div></main>
+  <aside class="aside" tabindex="0" aria-label="Stream shortcuts and notes"><section><div class="aside-title">// shortcuts <button id="edit-hotkeys">Edit</button></div><div id="hotkey-list"></div></section><section class="aside-block"><h3>// if something slips</h3><p><strong id="privacy-key-hint">Ctrl + Alt + 1</strong><br>Switch to Privacy and mute.</p><p><strong id="panic-key-hint">Ctrl + Alt + End</strong><br>Panic: stop the stream and drop what viewers haven’t seen.</p><details><summary>About your delay</summary><p id="delay-hint"></p><p>Switching to Privacy does not remove footage already in the queue. A normal stop can finish sending it. If a credential reached YouTube, revoke or change it and review the replay.</p></details><p style="margin-top:15px">Clicking Chrome, the terminal or a folder switches scenes from Talk. Privacy, Starting and Ending stay until you leave them.</p></section><section class="aside-block notes-block"><label class="aside-title" for="notes">// a note for later</label><textarea class="note-field" id="notes" maxlength="2000" placeholder="Something to fix, or tomorrow’s next step…"></textarea></section></aside>
+ </div>
+ <footer class="footer"><span>This checklist doesn’t inspect your PC, control OBS, or start a broadcast. Keep it in your noncaptured browser.</span><span class="signature">Building software with AI. Mostly.</span></footer>
+</div>
+<div class="toast" id="toast" hidden role="status"><span id="toast-message"></span><button id="toast-action" hidden>Undo</button></div>
+<dialog id="settings-dialog"><form id="settings-form"><div class="dialog-head"><div><h2>Your stream setup</h2><p>Expected settings and shortcuts for this checklist.</p></div><button type="button" class="close-btn" data-close="settings-dialog" aria-label="Close settings">×</button></div><div class="dialog-body"><div class="form-row"><label class="form-label" for="setting-delay">OBS delay target (seconds)</label><input class="field" id="setting-delay" type="number" min="0" max="600" step="1"></div><label class="remaining-label" style="font-size:12px"><input type="checkbox" id="setting-record">I also record this stream locally</label><p class="form-hint">Adds recording and F9 checks. This does not change OBS settings.</p><div class="form-separator"></div><div id="hotkey-settings" class="form-grid"></div><p class="form-hint">These labels remind you of your OBS bindings; this page does not register hotkeys.</p><div class="form-separator"></div><div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" class="btn" id="export-backup">Export backup ↓</button><button type="button" class="btn" id="import-backup">Import backup ↑</button></div><p class="form-hint">Includes your checklist, shortcuts, session notes, and checkmarks. Saved progress is local to this browser; keep the file at the same path.</p><input type="file" id="backup-file" class="file-input" accept="application/json,.json"></div><div class="dialog-actions"><button type="button" class="btn subtle" data-close="settings-dialog">Cancel</button><button type="submit" class="btn primary">Save settings</button></div></form></dialog>
+<dialog id="task-dialog"><form id="task-form"><div class="dialog-head"><div><h2 id="task-dialog-title">Add a check</h2><p>Make this fit the way you actually stream.</p></div><button type="button" class="close-btn" data-close="task-dialog" aria-label="Close check editor">×</button></div><div class="dialog-body"><div class="form-row"><label class="form-label" for="task-section">Section</label><select class="field" id="task-section"></select></div><div class="form-row"><label class="form-label" for="task-title">Check</label><input class="field" id="task-title" required maxlength="140" placeholder="What do you want to confirm?"></div><div class="form-row"><label class="form-label" for="task-detail">Helpful reminder</label><textarea class="field" id="task-detail" rows="3" maxlength="650" placeholder="Optional detail, kept short."></textarea></div><label class="remaining-label" style="font-size:12px"><input type="checkbox" id="task-important">Mark as a privacy check</label></div><div class="dialog-actions"><button type="button" class="btn subtle danger" id="delete-task">Remove check</button><div><button type="button" class="btn subtle" data-close="task-dialog">Cancel</button><button type="submit" class="btn primary">Save check</button></div></div></form></dialog>
+<dialog id="reset-dialog"><div class="dialog-head"><div><h2>Start a fresh session?</h2><p>Clear checkmarks, today’s goal, and session notes. Keep your checklist and shortcuts.</p></div></div><div class="dialog-actions"><button class="btn" data-close="reset-dialog">Keep this session</button><button class="btn primary" id="confirm-reset">New session</button></div></dialog>
+<dialog id="import-dialog"><div class="dialog-head"><div><h2>Restore this backup?</h2><p id="import-summary"></p></div></div><div class="dialog-actions"><button class="btn" data-close="import-dialog">Cancel</button><button class="btn primary" id="confirm-import">Restore backup</button></div></dialog>
+<script>
+'use strict';
+const STORE='mostly-shipping-stream-checklist-v1';
+const sections=[
+ {id:'room',name:'Room & focus',title:'Clear the distractions',desc:'Your room, your phone and your work apps.',icon:'01',phase:'pre'},
+ {id:'browser',name:'Browser & files',title:'Only what everyone may see',desc:'The stream browser, and any folder or picture.',icon:'02',phase:'pre'},
+ {id:'terminal',name:'Terminal & agents',title:'Keep the work in bounds',desc:'Today’s project only: no job, no private work, no real credentials.',icon:'03',phase:'pre'},
+ {id:'obs',name:'OBS, camera & mic',title:'Look and listen',desc:'Check the real output in OBS, not what you expect it to show.',icon:'04',phase:'pre'},
+ {id:'youtube',name:'YouTube & connection',title:'The right broadcast',desc:'Creating it puts you live, so check everything first.',icon:'05',phase:'pre'},
+ {id:'final',name:'Going live',title:'From Starting to hello',desc:'The order that keeps the first minutes calm.',icon:'06',phase:'pre'},
+ {id:'wrap',name:'Wrap up',title:'Close the loop',desc:'Say goodbye, stop cleanly, check the replay.',icon:'07',phase:'post'}
+];
+const tasks=[
+ ['room-view','room','Nothing personal in the camera view','Look at the webcam preview: documents, mail, badges, whiteboards, other screens and reflections.',true],
+ ['phone','room','Phone in airplane mode; alarms handled','Airplane mode does not silence alarms. Turn them off and put the phone out of reach.'],
+ ['slack','room','Work apps and messengers closed','Quit Slack from the system tray too. Close Teams, Discord, work email and anything else that can pop up or ring.'],
+ ['notifications','room','Focus assist on; no sleep or restart coming','Prevent sleep for the session and check that no Windows restart is pending.'],
+ ['ready-room','room','Water, lights and people sorted','Set the lights as you tested them, and tell whoever is home that you are going live.'],
+ ['browser-tabs','browser','Stream Chrome holds only today’s tabs','streaming.sh opens it as stream-chrome, the only browser OBS shows. Chrome sync stays off there.',true],
+ ['browser-login','browser','Signed in to what today needs, off air','Finish logins and MFA now, with demo or project accounts. Close the password manager afterwards.',true],
+ ['files-view','browser','No private folder or picture left open','Focusing File Explorer or Photos switches the stream to Files, showing the folder path, drive names, sidebar and file names. Close them, or press {privacy} before opening a private one.',true],
+ ['stream-tmux','terminal','Terminal has the amber status bar','Run <code>stream-tmux</code> in its own window, not a tab: OBS shows no other terminal, and its shells start without your history. If a session is still running, answer y to start empty.',true],
+ ['project','terminal','Right project, branch and demo data','No job repositories, customer records or production dashboards, and nothing private in paths or the prompt.',true],
+ ['claude-history','terminal','Coding agents start clean','stream-tmux does not clear an agent’s own memory: in Claude Code, ↑ brings back earlier prompts in that project and /resume lists past sessions. Connected tools such as mail or calendar can print private data.',true],
+ ['env-files','terminal','No visible secrets in files you’ll open','.env, .npmrc, cloud credentials, config files, logs and diffs. Use placeholders or demo keys.',true],
+ ['agent-output','terminal','Agents won’t print private material','No environment dumps, secret-bearing logs or login flows. Telling an agent not to is not a filter.',true],
+ ['obs-profile','obs','Started with today’s broadcast settings','<code>./streaming.sh \'D:\\Videos\\StreamSettings\\…\'</code>, with OBS closed first. The badges read STREAM SETUP and OFFLINE.'],
+ ['title','obs','Today’s title is on screen','Look at Starting and Talk. If they say “Live coding and experiments”, OBS was started without the settings folder.'],
+ ['scenes','obs','Each scene shows what it should','Step through {talk} {browser} {terminal} {files}. Check the camera and frame, and {camera} off and on.'],
+ ['camera-look','obs','Camera colour and brightness look right','OBS does not store these. Evening values: white balance 3000, brightness 115, saturation 115, focus 10, anti-flicker 50 Hz, exposure auto, low light compensation off. Daylight needs a higher white balance.'],
+ ['mic','obs','Microphone sounds right and mute works','Speak into the side with the volume knob, 10–15 cm away, pop filter on. Listen to a short recording, then try {mic}.'],
+ ['privacy','obs','Privacy blanks the picture and mutes','Press {privacy}: the “Back shortly” card shows and the badge reads MIC OFF. Leaving the scene does not unmute: press {mic}.',true],
+ ['recording','obs','Room on D: for the recording','OBS records on its own when the stream starts; {record} starts or stops it by hand.'],
+ ['event','youtube','Title, thumbnail and visibility are right','In Manage Broadcast: channel Mostly Shipping, category Science & Technology, not made for kids. Private for a rehearsal, Public only for the real stream.'],
+ ['vertical','youtube','Vertical stream is off','Choose “Vertical stream off” in YouTube Studio.'],
+ ['network','youtube','Connection has room for 24 Mbps','Use Ethernet and pause downloads, cloud sync and uploads. Watch OBS dropped frames and YouTube stream health.'],
+ ['delay','youtube','Delay and panic key understood','{delayDetail}',true],
+ ['feedback','youtube','YouTube muted; checklist kept out of capture','Mute the monitoring player. Keep YouTube Studio and this checklist in Edge, which no scene captures.'],
+ ['start-scene','final','On Starting, mic off, before creating the broadcast','Press {starting}: it also mutes, as does opening OBS on Starting. Check the badge reads MIC OFF, then click <strong>Create broadcast and start streaming</strong>: auto-start is forced on.',true],
+ ['preview','final','Picture and sound checked while the delay runs','Watch the OBS preview and the badges. Nothing leaves your PC until the delay has passed, so {panic} in that first minute means nobody sees any of it.'],
+ ['begin-record','final','Recording is counting','The REC badge should be running. If it reads REC OFF, press {record}.'],
+ ['begin-talking','final','Switch to Talk, then unmute','Press {talk}, then {mic}, check the badge reads MIC ON, and say hello. Chat replies reach you over a minute late.'],
+ ['ending','wrap','Say goodbye on Ending','Press {ending}, say what comes next, then mute. The delay still has to play out before viewers see it.'],
+ ['end','wrap','Broadcast and OBS both stopped','Stop streaming and wait for OFFLINE before closing OBS. For an exposure use {panic} instead.'],
+ ['save-record','wrap','Recording saved and playable','It can include what was discarded from the stream delay, so treat it as private until checked.'],
+ ['replay','wrap','Replay checked for accidental exposure','Spot-check the intro and any doubtful moment. If something sensitive shows, make the replay private and revoke or change the credential.'],
+ ['restore','wrap','Phone and workspace restored','Notifications back on, stream windows closed, and a short note on the next step.']
+].map(([id,section,title,detail,important=false])=>({id,section,title,detail,important}));
+const hotkeyLabels={starting:'starting',talk:'talk',browser:'browser',terminal:'terminal',files:'files',ending:'ending',privacy:'privacy',mic:'mic',camera:'camera',record:'record',panic:'panic'};
+const defaults={delay:60,record:true,hotkeys:{starting:'Ctrl + Alt + 6',talk:'Ctrl + Alt + 2',browser:'Ctrl + Alt + 3',terminal:'Ctrl + Alt + 4',files:'Ctrl + Alt + 5',ending:'Ctrl + Alt + 7',privacy:'Ctrl + Alt + 1',mic:'Ctrl + Alt + M',camera:'F8',record:'F9',panic:'Ctrl + Alt + End'}};
+// Earlier defaults, saved in this browser: replaced by the current ones.
+const oldHotkeys={browser:['Ctrl + Alt + 2 / Num2','Ctrl + Alt + 3 / Num3'],terminal:['Ctrl + Alt + 3 / Num3','Ctrl + Alt + 4 / Num4'],privacy:['Ctrl + Alt + 4 / Num4','Ctrl + Alt + 1 / Num1']};
+const $=id=>document.getElementById(id);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function localDay(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+function fresh(){return {version:1,date:localDay(),created:new Date().toISOString(),goal:'',notes:'',checked:{},settings:clone(defaults),edits:{},custom:[],removed:[],ui:{phase:'pre',section:'room',remaining:false,all:false}};}
+function validate(raw){
+ if(!raw||typeof raw!=='object'||raw.version!==1)throw Error('This is not a supported checklist backup.');
+ const s=fresh();
+ if(typeof raw.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.date))s.date=raw.date;
+ s.created=typeof raw.created==='string'?raw.created:s.created;
+ s.goal=typeof raw.goal==='string'?raw.goal.slice(0,180):'';s.notes=typeof raw.notes==='string'?raw.notes.slice(0,2000):'';
+ if(raw.checked&&typeof raw.checked==='object')for(const [k,v] of Object.entries(raw.checked))if(typeof v==='boolean'&&/^[\w-]+$/.test(k))s.checked[k]=v;
+ const cfg=raw.settings||{};
+ if(Number.isFinite(cfg.delay))s.settings.delay=Math.max(0,Math.min(600,Math.round(cfg.delay)));
+ if(typeof cfg.record==='boolean')s.settings.record=cfg.record;
+ for(const k of Object.keys(hotkeyLabels))if(typeof cfg.hotkeys?.[k]==='string'&&!oldHotkeys[k]?.includes(cfg.hotkeys[k]))s.settings.hotkeys[k]=cfg.hotkeys[k].slice(0,100);
+ const validTask=t=>t&&typeof t.id==='string'&&/^[\w-]+$/.test(t.id)&&sections.some(g=>g.id===t.section)&&typeof t.title==='string'&&t.title.trim();
+ const sanitize=t=>({id:t.id,section:t.section,title:t.title.trim().slice(0,140),detail:typeof t.detail==='string'?t.detail.slice(0,650):'',important:!!t.important});
+ const ids=new Set(tasks.map(t=>t.id));
+ if(Array.isArray(raw.custom))for(const t of raw.custom.slice(0,200))if(validTask(t)&&!ids.has(t.id)){s.custom.push(sanitize(t));ids.add(t.id);}
+ if(raw.edits&&typeof raw.edits==='object')for(const [id,t] of Object.entries(raw.edits))if(validTask(t)&&id===t.id&&ids.has(id))s.edits[id]=sanitize(t);
+ if(Array.isArray(raw.removed))s.removed=raw.removed.filter(id=>typeof id==='string'&&ids.has(id));
+ if(raw.ui){s.ui.phase=raw.ui.phase==='post'?'post':'pre';s.ui.section=sections.some(g=>g.id===raw.ui.section&&g.phase===s.ui.phase)?raw.ui.section:(s.ui.phase==='pre'?'room':'wrap');s.ui.remaining=!!raw.ui.remaining;s.ui.all=!!raw.ui.all;}
+ return s;
+}
+let state=fresh(),storageOK=true,loadIssue='',undoAction=null,toastTimer=null,editing=null,pendingImport=null;
+try{const saved=localStorage.getItem(STORE);if(saved)state=validate(JSON.parse(saved));}catch(e){if(e.name==='SecurityError'){storageOK=false;}else loadIssue='Saved data could not be read. A fresh checklist is open.';}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}$('save-status').textContent=storageOK?'Saved on this browser':'Not saved';$('save-status').classList.toggle('warn',!storageOK);$('storage-banner').hidden=storageOK;}
+function allTasks(){return [...tasks,...state.custom].map(t=>state.edits[t.id]||t).filter(t=>!state.removed.includes(t.id)&& (state.settings.record||!['recording','begin-record','save-record'].includes(t.id)));}
+function phaseTasks(phase=state.ui.phase){return allTasks().filter(t=>sections.find(g=>g.id===t.section)?.phase===phase);}
+function counts(items){return {total:items.length,done:items.filter(t=>state.checked[t.id]).length};}
+function sectionTasks(id){return allTasks().filter(t=>t.section===id);}
+function toast(message,action=null,label='Undo'){clearTimeout(toastTimer);$('toast-message').textContent=message;undoAction=action;$('toast-action').hidden=!action;$('toast-action').textContent=label;$('toast').hidden=false;toastTimer=setTimeout(()=>{$('toast').hidden=true;undoAction=null;},action?15000:5500);}
+function delayDetail(){return state.settings.delay>0?`OBS holds the stream for ${state.settings.delay} seconds (Settings → Advanced → Stream Delay). {panic} stops it and drops what is still held. Rehearse with harmless text, never a real secret.`:'No OBS delay is planned. Press {privacy} before opening anything sensitive: what is captured may already have been sent.';}
+function detailHTML(detail){const str=String(detail).replace('{delayDetail}',delayDetail());return esc(str).replace(/&lt;(\/?(?:code|strong))&gt;/g,'<$1>').replace(/\{(\w+)\}/g,(m,key)=>key in hotkeyLabels?'<kbd>'+esc(state.settings.hotkeys[key]||'Not assigned')+'</kbd>':m);}
+function taskHTML(t){const on=!!state.checked[t.id];return `<div class="check-row${on?' checked':''}" data-task="${esc(t.id)}"><div class="task-check"><input type="checkbox" id="check-${esc(t.id)}" data-check="${esc(t.id)}" ${on?'checked':''} aria-labelledby="title-${esc(t.id)}" aria-describedby="detail-${esc(t.id)}"></div><div class="task-content"><label class="task-title" id="title-${esc(t.id)}" for="check-${esc(t.id)}">${esc(t.title)}${t.important?'<span class="tag">Privacy</span>':''}</label><span class="task-detail" id="detail-${esc(t.id)}">${detailHTML(t.detail)}</span></div><button class="task-edit" data-edit="${esc(t.id)}" title="Edit this check" aria-label="Edit: ${esc(t.title)}">⋯</button></div>`;}
+function panelHTML(group){const ts=sectionTasks(group.id),c=counts(ts),visible=state.ui.remaining?ts.filter(t=>!state.checked[t.id]):ts;const gs=sections.filter(g=>g.phase===state.ui.phase);const at=gs.findIndex(g=>g.id===group.id),next=gs[at+1];return `<section class="check-panel" data-section="${group.id}" style="${state.ui.all?'margin-bottom:20px':''}"><header class="section-head"><div><h2>${esc(group.title)}</h2><p>${esc(group.desc)}</p></div><span class="section-icon" aria-hidden="true">${group.icon}</span></header><div class="checks" tabindex="0" role="group" aria-label="${esc(group.name)} checks">${visible.length?visible.map(taskHTML).join(''):`<div class="empty-state"><b>${ts.length?'This section is checked.':'A little room for your routine.'}</b>${ts.length?'Turn off “Only remaining” to review or uncheck an item.':'Add a check below whenever you need one.'}</div>`}</div><footer class="panel-footer"><span class="section-progress">${c.done} / ${c.total} checked</span>${next&&!state.ui.all?`<button class="btn primary" data-next="${next.id}">Next: ${esc(next.name)} →</button>`:state.ui.phase==='pre'&&!state.ui.all?'<button class="btn" data-review>Review all checks ↗</button>':'<span class="section-progress">'+(c.done===c.total?'✓ Section complete':'Take your time.')+'</span>'}</footer></section>`;}
+function renderSummary(){
+ const c=counts(phaseTasks()),pre=counts(phaseTasks('pre')),pc=c.total?Math.round(c.done/c.total*100):0;
+ $('progress-done').textContent=c.done;$('progress-total').textContent=c.total;$('progress-fill').style.width=pc+'%';$('progress-track').setAttribute('aria-valuenow',pc);
+ const complete=c.total>0&&c.done===c.total;
+ $('progress-state').textContent=complete?(state.ui.phase==='pre'?'PREFLIGHT COMPLETE':'WRAPPED UP'):(state.ui.phase==='pre'?'GETTING READY':'CLOSING THE LOOP');
+ $('progress-note').textContent=complete?'Checked by you. Ready for the next step.':`${c.total-c.done} check${c.total-c.done===1?'':'s'} left · your pace, your routine.`;
+ $('ready-panel').hidden=!complete;$('ready-title').textContent=state.ui.phase==='pre'?'Preflight complete.':'That’s a wrap.';$('ready-copy').textContent=state.ui.phase==='pre'?'Check is supervising. Start the broadcast when you’re ready.':'The session is closed. Leave your next step in the note, then call it a day.';
+ const gs=sections.filter(g=>g.phase===state.ui.phase);
+ $('section-nav').innerHTML=gs.map(g=>{const n=counts(sectionTasks(g.id));return `<button class="nav-item${!state.ui.all&&state.ui.section===g.id?' active':''}${n.total&&n.done===n.total?' complete':''}" data-nav="${g.id}" ${!state.ui.all&&state.ui.section===g.id?'aria-current="step"':''}><span class="nav-number">${g.icon}</span><span class="nav-text">${esc(g.name)}</span><span class="nav-count">${n.done===n.total&&n.total?'✓':n.done+'/'+n.total}</span></button>`;}).join('');
+ $('phase-pre').classList.toggle('active',state.ui.phase==='pre');$('phase-pre').setAttribute('aria-pressed',state.ui.phase==='pre');$('phase-post').classList.toggle('active',state.ui.phase==='post');$('phase-post').setAttribute('aria-pressed',state.ui.phase==='post');
+ $('phase-pre').textContent='Before stream'+(pre.total&&pre.done===pre.total?' ✓':'');
+}
+function renderPanels(){$('panels').classList.toggle('all-sections',state.ui.all);const gs=state.ui.all?sections.filter(g=>g.phase===state.ui.phase):[sections.find(g=>g.id===state.ui.section)];$('panels').innerHTML=gs.map(panelHTML).join('');$('panels').scrollTop=0;$('show-all').textContent=state.ui.all?'Back to one section ↗':'View all checks ↗';}
+function render(){
+ $('hero-eyebrow').textContent=state.ui.phase==='pre'?'// a few minutes before the build':'// a few minutes after the build';$('hero-title').textContent=state.ui.phase==='pre'?'Before you go live':'After the last commit';$('hero-subtitle').textContent=state.ui.phase==='pre'?'Clear the distractions. Check the frame. Then ship something.':'End the stream. Save the work. Leave a useful next step.';
+ const date=new Date(state.date+'T12:00:00');$('session-date').textContent=Number.isNaN(date.getTime())?state.date:date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+ $('goal').value=state.goal;$('notes').value=state.notes;$('remaining').checked=state.ui.remaining;
+ $('stale-banner').hidden=state.date===localDay();$('stale-text').textContent='These checks belong to '+state.date+'. Start a new session before relying on them today.';
+ $('hotkey-list').innerHTML=Object.entries(hotkeyLabels).filter(([k])=>k!=='record'||state.settings.record).map(([k,label])=>`<div class="hotkey"><span class="hotkey-name">${esc(label)}</span><span class="keycaps">${esc(state.settings.hotkeys[k]||'Not assigned')}</span></div>`).join('');
+ $('privacy-key-hint').textContent=state.settings.hotkeys.privacy||'Your Privacy shortcut';$('delay-hint').textContent=state.settings.delay>0?`Your target is ${state.settings.delay} seconds held in OBS. Check the setting in OBS; this app cannot read it. YouTube’s own playback delay is additional.`:'You have set a 0-second OBS delay target. There is no local buffer to discard.';
+ $('panic-key-hint').textContent=state.settings.hotkeys.panic||'Your panic shortcut';
+ renderSummary();renderPanels();
+}
+function navigate(section){state.ui.section=section;state.ui.phase=sections.find(g=>g.id===section).phase;state.ui.all=false;save();render();}
+document.addEventListener('click',event=>{
+ const nav=event.target.closest('[data-nav],[data-next]');if(nav){navigate(nav.dataset.nav||nav.dataset.next);return;}
+ const edit=event.target.closest('[data-edit]');if(edit){openTask(edit.dataset.edit);return;}
+ const close=event.target.closest('[data-close]');if(close){$(close.dataset.close).close();return;}
+ if(event.target.closest('[data-review]')){state.ui.all=true;save();render();}
+});
+$('panels').addEventListener('change',event=>{const box=event.target.closest('[data-check]');if(!box)return;state.checked[box.dataset.check]=box.checked;save();box.closest('.check-row').classList.toggle('checked',box.checked);renderSummary();document.querySelectorAll('.check-panel').forEach(panel=>{const c=counts(sectionTasks(panel.dataset.section));const labels=panel.querySelectorAll('.section-progress');labels[0].textContent=c.done+' / '+c.total+' checked';if(labels.length>1)labels[1].textContent=c.total>0&&c.done===c.total?'✓ Section complete':'Take your time.';});if(state.ui.remaining){const id=box.dataset.check;renderPanels();const first=$('panels').querySelector('[data-check]');if(first)first.focus();else $('remaining').focus();}});
+$('goal').addEventListener('input',e=>{state.goal=e.target.value;save();});$('notes').addEventListener('input',e=>{state.notes=e.target.value;save();});$('remaining').addEventListener('change',e=>{state.ui.remaining=e.target.checked;save();renderPanels();});
+$('phase-pre').onclick=()=>navigate('room');$('phase-post').onclick=()=>navigate('wrap');$('show-all').onclick=()=>{state.ui.all=!state.ui.all;save();render();};
+function openSettings(){const s=state.settings;$('setting-delay').value=s.delay;$('setting-record').checked=s.record;$('hotkey-settings').innerHTML=Object.entries(hotkeyLabels).map(([key,label])=>`<div class="form-row"><label class="form-label" for="setting-key-${key}">${esc(label)}</label><input class="field" id="setting-key-${key}" value="${esc(s.hotkeys[key])}" maxlength="100" autocomplete="off"></div>`).join('');$('settings-dialog').showModal();}
+$('settings-open').onclick=openSettings;$('edit-hotkeys').onclick=openSettings;
+$('settings-form').addEventListener('submit',e=>{e.preventDefault();const old=JSON.stringify(state.settings);state.settings.delay=Math.max(0,Math.min(600,Math.round(Number($('setting-delay').value)||0)));state.settings.record=$('setting-record').checked;for(const key of Object.keys(hotkeyLabels))state.settings.hotkeys[key]=$('setting-key-'+key).value.trim();if(old!==JSON.stringify(state.settings))for(const id of ['scenes','mic','privacy','recording','begin-record','delay','start-scene','begin-talking','ending','end'])delete state.checked[id];save();$('settings-dialog').close();render();toast('Settings saved. Affected checks are ready to verify again.');});
+function openTask(id=null){editing=id;const t=id?allTasks().find(t=>t.id===id):null;$('task-dialog-title').textContent=t?'Edit this check':'Add a check';$('task-section').innerHTML=sections.map(g=>`<option value="${g.id}">${g.phase==='post'?'After stream · ':''}${esc(g.name)}</option>`).join('');$('task-section').value=t?.section||state.ui.section;$('task-title').value=t?.title||'';$('task-detail').value=t?.detail||'';$('task-important').checked=t?.important||false;$('delete-task').hidden=!t;$('task-dialog').showModal();$('task-title').focus();}
+$('add-task').onclick=()=>openTask();
+$('task-form').addEventListener('submit',e=>{e.preventDefault();const title=$('task-title').value.trim();if(!title){$('task-title').focus();return;}const id=editing||'custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);const t={id,section:$('task-section').value,title,detail:$('task-detail').value.trim(),important:$('task-important').checked};if(editing)state.edits[id]=t;else state.custom.push(t);delete state.checked[id];$('task-dialog').close();navigate(t.section);toast(editing?'Check updated.':'Check added.');});
+$('delete-task').onclick=()=>{if(!editing)return;const id=editing;state.removed.push(id);$('task-dialog').close();save();render();toast('Check removed.',()=>{state.removed=state.removed.filter(k=>k!==id);save();render();});};
+function requestReset(){$('reset-dialog').showModal();}$('new-session').onclick=requestReset;$('stale-reset').onclick=requestReset;
+$('confirm-reset').onclick=()=>{const old=clone(state);state.date=localDay();state.created=new Date().toISOString();state.goal='';state.notes='';state.checked={};state.ui={phase:'pre',section:'room',remaining:false,all:false};$('reset-dialog').close();save();render();toast('Fresh session. Your checklist and shortcuts are kept.',()=>{state=old;save();render();});};
+$('toast-action').onclick=()=>{const fn=undoAction;undoAction=null;$('toast').hidden=true;if(fn)fn();};
+$('export-backup').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mostly-shipping-checklist-'+localDay()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);toast('Backup exported.');};
+$('import-backup').onclick=()=>$('backup-file').click();
+$('backup-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2000000)throw Error('That file is too large for a checklist backup.');pendingImport=validate(JSON.parse(await file.text()));$('settings-dialog').close();$('import-summary').textContent=`Replace this browser’s checklist and session with the backup dated ${pendingImport.date}? You can undo this change.`;$('import-dialog').showModal();}catch(err){toast(err.message||'Could not read that backup.');}e.target.value='';});
+$('confirm-import').onclick=()=>{if(!pendingImport)return;const old=clone(state);state=pendingImport;pendingImport=null;$('import-dialog').close();save();render();toast('Backup restored.',()=>{state=old;save();render();});};
+save();render();if(loadIssue)toast(loadIssue);
+</script>
+</body>
+</html>

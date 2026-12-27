@@ -1,0 +1,243 @@
+<p align="center">
+  <a href="https://www.youtube.com/@AlexKadyrov"><img src="docs/banner.jpg" alt="Mostly Shipping with Alex Kadyrov. Building software with AI. Mostly."></a>
+</p>
+
+<h1 align="center">My opinionated OBS setup</h1>
+
+<p align="center">One monitor, one window at a time, a webcam, and a few scripts so I can think about the code instead of OBS.</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@AlexKadyrov"><img src="https://img.shields.io/badge/YouTube-%40AlexKadyrov-FF0000?logo=youtube&logoColor=white" alt="YouTube: @AlexKadyrov"></a>
+  <img src="https://img.shields.io/badge/OBS_Studio-30.1.2-302E31?logo=obsstudio&logoColor=white" alt="OBS Studio 30.1.2">
+  <img src="https://img.shields.io/badge/Windows-10_+_WSL-0078D4" alt="Windows 10 with WSL">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-E0A85A" alt="Code license: MIT"></a>
+</p>
+
+> [!WARNING]
+> **I'm not a professional streamer, and some of these settings may be wrong.** This is how *I* like it, on *my* hardware, in *my* room. Take ideas from it, but don't copy a setting until you understand what it does.
+
+![The monitor: the captured window on the left at 2560x1440, OBS in the strip on the right, status badges near the top](docs/layout.png)
+
+<sub>The layout on a 3440x1440 monitor. The OBS window and the badges are real captures; the big area is a placeholder.</sub>
+
+## What I stream
+
+I build software with AI, in public. Hence *Mostly Shipping*. First up is [Say42](https://say42.com), my social post scheduler.
+
+That shapes the scenes:
+
+| Scene | What viewers see | When I use it |
+|---|---|---|
+| `01 - Privacy / Break` | A "back shortly" card with the cat, no microphone | Secrets, breaks, anything private |
+| `02 - Talk` | Mostly me, on camera, next to today's title | Saying hello, explaining a decision, answering chat |
+| `03 - Browser` | Chrome (`stream-chrome` only) and a small camera | Showing the product, docs, results |
+| `04 - Terminal` | Windows Terminal (`stream-tmux` only) and a small camera | Writing code with AI agents |
+| `05 - Files` | File Explorer or Photos and a small camera | Looking through screenshots from test runs |
+| `06 - Starting` | Today's title and a 5-minute countdown | Before I start talking |
+| `07 - Ending` | Me on camera and where to follow | Saying goodbye |
+
+**Why capture single windows?** Each is captured on its own, never the whole screen, so notifications, other apps and OBS itself stay out of the picture. Whatever is *inside* those windows still shows, including tabs, bookmarks, terminal output, and in File Explorer the folder path, drive names and sidebar, and in Photos the file name.
+
+The Files scene shows only a File Explorer or Photos window you have focused. Focusing any folder or picture switches to it, so use Privacy before opening a private one.
+
+**Why `stream-tmux`?** My everyday terminal has history, autosuggestions and work in it, so OBS only captures a window titled `stream-tmux`: a separate tmux server whose shells start with no history. The Terminal scene stays empty for any other terminal, and goes empty when that window stops being `stream-tmux`. Keep it in its own window, not a tab. In `~/.zshrc`:
+
+```sh
+stream-tmux() {
+  if [[ -n $TMUX ]]; then
+    print -u2 "stream-tmux: run this outside tmux"
+    return 1
+  fi
+  # A session left from before still holds its commands and output.
+  if tmux -L stream has-session 2>/dev/null; then
+    if read -q "?A stream session is still running. Close it and start empty? [y/N] "; then
+      print
+      # Wait for the old server to exit, or the new one fails to start.
+      local server=$(tmux -L stream display -p '#{pid}')
+      tmux -L stream kill-server
+      while kill -0 $server 2>/dev/null; do sleep 0.1; done
+    else
+      print
+      tmux -L stream attach
+      return
+    fi
+  fi
+  HISTFILE=/dev/null tmux -L stream new-session \; set -g status-style 'bg=colour179,fg=black' \
+    \; set -g set-titles on \; set -g set-titles-string stream-tmux
+}
+```
+
+**Why `stream-chrome`?** The same reason. `recording.sh` and `streaming.sh` open Chrome with its own profile, so my history, bookmarks and autofill can't appear in the address bar, and name its window `stream-chrome`, which is the only browser window OBS captures. Don't turn on Chrome sync in that profile, or all of that comes back. A second window there (Ctrl+N) isn't captured.
+
+**Why 2560x1440 on a 3440x1440 monitor?** The windows are exactly the size of the video, so text isn't rescaled, the picture is a normal 16:9, and 880 px are left over for OBS.
+
+## What the scripts do for me
+
+- **One command to start.** `./recording.sh` or `./streaming.sh`, each with its own profile.
+- **The broadcast form fills itself.** Title, description, thumbnail and the rest come from a saved folder.
+- **The title is on screen too.** The Talk and Starting pages show the title from that folder.
+- **Windows place themselves.** Chrome, Edge, Terminal, File Explorer and Photos go to 0,0 at full size, OBS takes the strip on the right.
+- **Scenes follow my focus** between browser, terminal and files, but never leave Privacy, Starting or Ending on their own.
+- **Shortcuts stay in OBS.** Ctrl+Alt+M doesn't also type into the terminal.
+- **Badges I can't miss**, so I don't talk into a muted mic or forget I'm recording, with the scene shortcuts underneath and the current one lit.
+
+Mic on:
+
+![Badges: stream setup, mic on, rec off, offline; shortcuts with Browser lit](docs/badges-mic-on.png)
+
+Mic off:
+
+![Badges: stream setup, mic off, rec off, offline; shortcuts with Privacy lit in amber](docs/badges-mic-off.png)
+
+Only I see them: no scene captures them, and clicks pass through. Once the keys are second nature, untick **Show the scene shortcuts under the badges** under Tools > Scripts; the current scene then moves back into the top row.
+
+<details>
+<summary><b>The OBS window up close</b></summary>
+<br>
+
+<img src="docs/obs-window.png" width="440" alt="OBS with the preview on top, the YouTube control panel and controls on the left, scenes, sources and mixer on the right">
+
+The preview stays on top, so I always see what is going out.
+
+</details>
+
+## Shortcuts
+
+| Keys | Action |
+|---|---|
+| Ctrl+Alt+1 or 0 | Privacy **and** mute. Coming back does not unmute |
+| Ctrl+Alt+2 / 3 / 4 / 5 | Talk / Browser / Terminal / Files |
+| Ctrl+Alt+6 | Starting **and** mute |
+| Ctrl+Alt+7 | Ending |
+| Ctrl+Alt+M | Mute or unmute |
+| Ctrl+Alt+F | Refit the focused window |
+| Ctrl+Alt+End | **Panic:** stop the stream and drop the delayed part viewers haven't seen (streaming profile) |
+| F8 | Show or hide the camera |
+| F9 | Start or stop recording |
+
+## The choices, and when to change them
+
+| I use | Because | Change it if |
+|---|---|---|
+| 2560x1440 at 60 fps | Text is captured 1:1 | Your monitor is smaller, or your PC or upload can't keep up |
+| Recording in HEVC 4:4:4 (CQP 20) | Coloured text stays crisp in the file | Your editor can't open it, or your GPU can't encode it |
+| Streaming in HEVC at 24000 kbps | A screen full of small text needs the bits | Your upload can't hold well above 24 Mbps |
+| 60 s stream delay | Time to drop a secret before viewers get it | You want to chat live |
+| Window capture with **Client Area** off | With it on, mine was 2 px narrow and the stretch blurred text | Your own test recording looks better with it on |
+| MKV, remuxed to MP4 | MKV survives a crash, MP4 is more widely supported | Disk space matters: you get two copies |
+
+YouTube plays 4:2:0, so coloured text looks a bit softer there than in the local file.
+
+### Microphone
+
+A USB condenser mic, spoken into from the side with the volume knob, 10-15 cm away, pop filter on.
+
+Filters, in order: Noise Suppression (NVIDIA Noise Removal, intensity 1), Expander (ratio 2, threshold -45 dB), Compressor (ratio 2, threshold -14 dB, output gain 4 dB), Limiter (-3 dB).
+
+I picked these by ear for this mic and this room. Record a test and listen before trusting them in yours.
+
+RNNoise made my voice sound like I was in a barrel with the balcony door open, and NVIDIA's noise removal sounds more natural. Its room echo removal made my voice thin, so it stays off. It needs an RTX card and NVIDIA's free Audio Effects SDK from the [Broadcast download page](https://www.nvidia.com/en-us/geforce/broadcasting/broadcast-sdk/resources/). Without it the mic comes through unfiltered, so pick RNNoise instead. OBS 30.1.2 finds the SDK through `NVAFX_SDK_DIR`, which `launch.sh` reads from Windows, as WSL may not have it yet.
+
+### Not sorted out yet
+
+Desktop sound isn't captured, and the camera settings still need to prove they survive a restart.
+
+## Using it yourself
+
+**My hardware:** Windows 10, RTX 3060 Ti, 3440x1440 monitor, Logitech C922, USB condenser mic. The microphone filter needs NVIDIA's Audio Effects SDK. The scripts also expect WSL with Python 3, Chrome, and Windows Terminal with tmux and the `stream-tmux` function above.
+
+| Path | Contents |
+|---|---|
+| `obs/` | Profiles, scenes, scripts and `global.ini`, laid out like `%APPDATA%\obs-studio` |
+| `overlays/` | The pages and pictures the scenes show, all 2560x1440 |
+| `overlays.py` | Copies them to `D:\Videos\Overlays` with today's title; `--background` redraws the background |
+| `recording.sh`, `streaming.sh` | Start OBS |
+| `broadcast.py`, `open_broadcast.ps1` | Save broadcast settings and pre-fill the dialog |
+| `open_chrome.ps1` | Opens the stream browser: its own profile, window named `stream-chrome` |
+| `export.py` | Refreshes `obs/` from the live settings |
+
+### Restore
+
+1. Close OBS and **back up your own `%APPDATA%\obs-studio`**. The next step replaces your files, including saved logins.
+2. Copy the contents of `obs/` into `%APPDATA%\obs-studio`.
+3. Run `python3 overlays.py`. The scenes expect the pages in `D:\Videos\Overlays`.
+4. Open OBS and connect your own YouTube account.
+
+### Change these first
+
+They are mine and won't work for you as they are:
+
+- **Script paths** point into `C:/Users/T-800/`. Add the scripts again under Tools > Scripts.
+- **Overlay paths** point into `D:/Videos/Overlays/`. Without a `D:` drive, set `OVERLAYS_DIR` and pick the files again in their sources.
+- **Camera and microphone:** select your own devices.
+- **Folders:** OBS is in `D:\Soft\obs-studio` (set `OBS_DIR`), recordings go to `D:\Videos\Streams` (Settings > Output), thumbnails to `D:\Videos\Thumbnails` (set `THUMBNAIL_DIR`), broadcast settings to `D:\Videos\StreamSettings` (set `STREAM_SETTINGS_DIR`).
+- **Screen size:** window size in the `fit_stream_window.lua` settings, badge position (`CentreX`, `Top`) in `status_badges.ps1`.
+- **Branding:** my name, links and artwork, in `overlays/` and `.claude/skills/stream-prep/`. The links are in `overlays/common.js`.
+
+## Starting OBS
+
+From WSL, with OBS closed:
+
+```sh
+./recording.sh                          # profile YouTube 1440p
+./streaming.sh                          # profile YouTube Streaming (does not go live)
+./streaming.sh '06 - Starting'        # optional: another starting scene
+./streaming.sh 'D:\Videos\StreamSettings\<folder>'   # optional: saved broadcast settings
+```
+
+`./streaming.sh` also opens the pre-stream checklist and YouTube Studio in Edge, which no scene captures.
+
+Both use the `Founder Live 1440p` scenes and start on `02 - Talk`. They also unmute the mic, which OBS otherwise remembers as muted, except when starting on Privacy or `06 - Starting`: there it is muted. Keep scene names plain ASCII: OBS garbles other characters in its command-line options.
+
+Before going live, set the broadcast's privacy and choose **Vertical stream off** in YouTube Studio.
+
+## Preparing a stream
+
+In [Claude Code](https://claude.com/claude-code), run `/stream-prep`. It drafts the title and description, makes a thumbnail, saves the broadcast settings and opens a pre-stream [checklist](.claude/skills/stream-prep/checklist.html) next to YouTube Studio.
+
+Without Claude Code, write the settings yourself and save them with `python3 broadcast.py save draft.json`:
+
+```json
+{
+  "title": "My stream",
+  "description": "What I'm building today.",
+  "privacy": "private",
+  "category": "Science & Technology",
+  "thumbnail": "D:\\Videos\\Thumbnails\\my-stream.png"
+}
+```
+
+That makes a dated folder in `D:\Videos\StreamSettings`. Start with it and OBS opens **Manage Broadcast** already filled in. The script writes OBS's own "Remember these settings" values, then `open_broadcast.ps1` presses the button, and nothing else.
+
+> [!IMPORTANT]
+> For a broadcast that starts now, OBS 30.1.2 forces auto-start on. **Create broadcast and start streaming** goes live once the delay has passed, with no preview step in YouTube Studio.
+
+## How the scripts work
+
+| Script | What it does |
+|---|---|
+| `fit_stream_window.lua` | Sizes Chrome, Edge, Terminal, File Explorer and Photos when OBS starts, and Explorer and Photos whenever you focus them (Edge 1 px narrower, or Chrome stops drawing underneath it and the stream freezes), then puts OBS to their right and keeps it on screen, as the delay countdown would widen it |
+| `scene_switcher.lua` | Follows the focused window. Keep OBS's built-in Automatic Scene Switcher stopped: it would switch away from Privacy, Starting and Ending |
+| `claim_hotkeys.lua` | Claims Ctrl+Alt 0-7, number pad, M, F and End while OBS is open. If you change shortcuts in OBS, change its list too |
+| `status_badges.lua` and `.ps1` | Draw the badges: setup, mic, recording time, stream state, dropped frames, and the scene shortcuts with the current one lit, plus the panic key in the streaming setup. With a delay they count down until viewers see the start and the end |
+
+## Saving changes back
+
+OBS does not read this repo. After changing something in OBS, close it and run:
+
+```sh
+python3 export.py
+git diff
+```
+
+Logins, stream keys and cookies are left out. Scene files are copied as they are, so the export stops when they hold a window title or web address the repo doesn't have yet, or use a file it would newly copy in. Check it for anything private, then run `python3 export.py --allow-new`.
+
+## Follow along
+
+[YouTube](https://www.youtube.com/@AlexKadyrov) · [LinkedIn](https://www.linkedin.com/in/alexanderkadyrov) · [Threads](https://www.threads.com/@alexkadyrovcom) · [X](https://x.com/alexkadyrovcom)
+
+If you know a better way to set something up, open an issue. I'd like to hear it.
+
+## License
+
+[MIT](LICENSE) for the code and settings. The "Mostly Shipping" name, artwork and pictures of it are not included, and the fonts have their own license: see [NOTICE.md](NOTICE.md).

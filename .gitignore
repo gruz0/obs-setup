@@ -1,0 +1,16 @@
+# Recordings and photos
+*.mkv
+*.mp4
+*.jpg
+*.jpeg
+
+# Backups and local files
+*.bak
+.claude/settings.local.json
+
+# The stream-prep skill keeps its artwork
+!.claude/skills/**/*.jpg
+!docs/*.jpg
+
+# Personal notes, kept out of git
+TODO.md

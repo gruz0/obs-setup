@@ -1,0 +1,206 @@
+-- Puts a panel of status badges on the screen: setup, microphone, recording and
+-- stream, with the scene shortcuts underneath. Scenes capture single windows, so
+-- the badges are not part of the stream or the recording.
+-- They are drawn by their own process (status_badges.ps1); this script decides
+-- what they say and hands it over in a file.
+local ffi = require("ffi")
+obs = obslua
+
+ffi.cdef[[
+void* ShellExecuteA(void* hwnd, const char* verb, const char* file, const char* params,
+                    const char* dir, int show);
+unsigned long GetCurrentProcessId(void);
+unsigned long GetTickCount(void);
+]]
+
+local MIC = "Microphone"
+local state_file, token, last
+local show_keys = true
+
+local stream = { phase = "off", since = 0 }  -- off, starting, live, ending
+local recorded, ticked = 0, nil              -- milliseconds recorded, last tick
+local dropped, dropping_until = 0, 0
+
+local function now() return tonumber(ffi.C.GetTickCount()) end
+
+local function clock(ms)
+    local s = math.floor(ms / 1000)
+    return string.format("%02d:%02d:%02d", math.floor(s / 3600), math.floor(s / 60) % 60, s % 60)
+end
+
+local function mic_badge()
+    local source = obs.obs_get_source_by_name(MIC)
+    if source == nil then return nil end
+    local muted = obs.obs_source_muted(source)
+    obs.obs_source_release(source)
+    return muted and "grey|MIC OFF" or "red|MIC ON"
+end
+
+local function record_badge(elapsed)
+    if not obs.obs_frontend_recording_active() then
+        recorded = 0
+        return "grey|REC OFF"
+    end
+    if obs.obs_frontend_recording_paused() then return "amber|PAUSED " .. clock(recorded) end
+    recorded = recorded + elapsed
+    return "red|REC " .. clock(recorded)
+end
+
+-- With a stream delay, viewers are behind: count down until they see the start,
+-- and until the end has reached them.
+local function stream_badges(time)
+    local output = obs.obs_frontend_get_streaming_output()
+    local delay, reconnecting, drops = 0, false, 0
+    if output ~= nil then
+        delay = obs.obs_output_get_delay(output)
+        reconnecting = obs.obs_output_reconnecting(output)
+        drops = obs.obs_output_get_frames_dropped(output)
+        obs.obs_output_release(output)
+    end
+
+    local passed = time - stream.since
+    local left = math.ceil(delay - passed / 1000)
+    -- A start that failed early sends no "stopped" event.
+    if stream.phase == "starting" and left < -30 and not obs.obs_frontend_streaming_active() then
+        stream.phase = "off"
+    end
+
+    if stream.phase == "starting" then
+        return left > 0 and ("amber|LIVE IN " .. left .. "s") or "amber|CONNECTING"
+    elseif stream.phase == "ending" then
+        return left > 0 and ("amber|ENDING IN " .. left .. "s") or "amber|ENDING"
+    elseif stream.phase == "live" then
+        if drops > dropped then dropping_until = time + 10000 end
+        dropped = drops
+        local warning = time < dropping_until and "amber|DROPPING FRAMES" or nil
+        if reconnecting then return "amber|RECONNECTING", warning end
+        return "red|LIVE " .. clock(passed), warning
+    end
+    return "grey|OFFLINE"
+end
+
+local function current_scene()
+    local scene = obs.obs_frontend_get_current_scene()
+    if scene == nil then return nil end
+    local name = obs.obs_source_get_name(scene)
+    obs.obs_source_release(scene)
+    return name
+end
+
+local function scene_badge(name)
+    if not name then return nil end
+    name = name:gsub("^%d+ %- ", ""):upper()
+    return (name:find("PRIVACY") and "amber|" or "dark|") .. name
+end
+
+-- The second row, lines starting with "+": one entry for each numbered scene, as
+-- "01 - Privacy / Break" is on Ctrl+Alt+1. Also says whether the current scene is one.
+local function key_row(current, streaming_setup)
+    local row, lit = { "+label|Ctrl+Alt" }, false
+    for _, name in ipairs(obs.obs_frontend_get_scene_names() or {}) do
+        local number, label = name:match("^0*(%d+) %- ([^/]+)")
+        if number then
+            local colour = "dim"
+            if name == current then
+                lit = true
+                colour = name:find("Privacy") and "amber" or "lit"
+            end
+            row[#row + 1] = "+" .. colour .. "|" .. number .. " " .. label:gsub("%s+$", "")
+        end
+    end
+    row[#row + 1] = "+dim|M Mic"
+    -- Stop the stream and drop the delay. Only the streaming profile has it bound.
+    if streaming_setup then row[#row + 1] = "+panic|End Panic" end
+    return row, lit
+end
+
+function badge_lines()
+    local time = now()
+    local elapsed = ticked and time - ticked or 0
+    ticked = time
+
+    local streaming_setup = (obs.obs_frontend_get_current_profile() or ""):find("Streaming") ~= nil
+    local lines = { streaming_setup and "blue|STREAM SETUP" or "blue|RECORD SETUP" }
+    local function add(badge) if badge then lines[#lines + 1] = badge end end
+
+    add(mic_badge())
+    add(record_badge(elapsed))
+    local live, warning = stream_badges(time)
+    if streaming_setup or stream.phase ~= "off" then add(live) end
+
+    local current = current_scene()
+    local keys, lit = {}, false
+    if show_keys then keys, lit = key_row(current, streaming_setup) end
+    -- The lit shortcut names the scene; without one the top row has to.
+    if not lit then add(scene_badge(current)) end
+    add(warning)
+    for _, key in ipairs(keys) do add(key) end
+    return table.concat(lines, "\n")
+end
+
+local function write(text)
+    local file = io.open(state_file, "w")
+    if not file then return end
+    file:write(token, "\n", text, "\nend\n")
+    file:close()
+    last = text
+end
+
+function badge_tick()
+    local text = badge_lines()
+    if text ~= last then write(text) end
+end
+
+function badge_event(event)
+    local phases = {
+        [obs.OBS_FRONTEND_EVENT_STREAMING_STARTING] = "starting",
+        [obs.OBS_FRONTEND_EVENT_STREAMING_STARTED] = "live",
+        [obs.OBS_FRONTEND_EVENT_STREAMING_STOPPING] = "ending",
+        [obs.OBS_FRONTEND_EVENT_STREAMING_STOPPED] = "off",
+    }
+    local phase = phases[event]
+    if not phase then return end
+    if phase == "starting" then dropped, dropping_until = 0, 0 end
+    stream.phase, stream.since = phase, now()
+end
+
+function script_description()
+    return "Shows setup, mic, recording, stream and scene shortcuts on top of the screen.\n"
+        .. "They are not captured by the scenes."
+end
+
+function script_defaults(settings)
+    obs.obs_data_set_default_bool(settings, "show_keys", true)
+end
+
+function script_properties()
+    local properties = obs.obs_properties_create()
+    obs.obs_properties_add_bool(properties, "show_keys", "Show the scene shortcuts under the badges")
+    return properties
+end
+
+function script_update(settings)
+    show_keys = obs.obs_data_get_bool(settings, "show_keys")
+end
+
+function script_load()
+    state_file = os.getenv("TEMP") .. "\\obs_status_badges.txt"
+    -- A new token makes badges left over from an earlier load close themselves.
+    token = tostring(os.time()) .. "." .. tostring(now())
+    write("")
+    local params = string.format('-NoProfile -WindowStyle Hidden -File "%sstatus_badges.ps1" '
+        .. '-ObsPid %d -StateFile "%s" -Token %s',
+        script_path(), tonumber(ffi.C.GetCurrentProcessId()), state_file, token)
+    ffi.load("shell32").ShellExecuteA(nil, "open", "powershell.exe", params, nil, 0) -- 0: hidden
+    obs.obs_frontend_add_event_callback(badge_event)
+    obs.timer_add(badge_tick, 200)
+end
+
+function script_unload()
+    if not token then return end
+    local file = io.open(state_file, "w")
+    if file then
+        file:write("quit\nend\n")
+        file:close()
+    end
+end

@@ -1,0 +1,27 @@
+/* Shared by every page. All sizes are real pixels of the 2560x1440 canvas. Nothing is
+   smaller than 30px, so it stays readable when the video is watched on a phone. */
+:root { --ink: #191a18; --cream: #f8edd5; --amber: #e4ac5c; --muted: #bdbbad; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 2560px; height: 1440px; overflow: hidden; background: transparent; }
+body { color: var(--cream); font-family: 'Inter', sans-serif; }
+.surface { position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 22% 54%, #24251f 0, transparent 64%), var(--ink); }
+/* A hole for the camera underneath: 1066.667px square at 128, 194.667. */
+.opening { clip-path: path(evenodd, 'M0 0H2560V1440H0Z M128 194.667H1194.667V1261.333H128Z'); }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.wordmark { position: absolute; left: 128px; top: 72px; font-size: 44px; font-weight: 800; letter-spacing: 4px; }
+.wordmark .mono { color: var(--amber); font-weight: 400; letter-spacing: 0; margin-right: 22px; }
+.chip { position: absolute; right: 128px; top: 68px; font-size: 32px; color: var(--amber);
+    border: 2px solid #6c5735; border-radius: 40px; padding: 14px 32px; }
+.kicker { font-family: 'JetBrains Mono', monospace; font-size: 38px; color: var(--amber); }
+h1 { font-weight: 800; letter-spacing: -0.04em; line-height: 1.06; text-wrap: balance; overflow-wrap: break-word; }
+h1 .dot { color: var(--amber); }
+.sub { font-size: 42px; line-height: 1.45; color: var(--muted); }
+.links { display: grid; grid-template-columns: 250px 1fr; row-gap: 22px; align-items: baseline; }
+.links { font-family: 'JetBrains Mono', monospace; font-size: 38px; }
+.links dt { color: var(--amber); }
+footer { position: absolute; left: 128px; right: 128px; bottom: 34px; display: flex;
+    justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 30px;
+    color: var(--muted); }
+.footline { position: absolute; left: 128px; right: 128px; bottom: 108px; height: 2px;
+    background: var(--amber); opacity: .2; }
