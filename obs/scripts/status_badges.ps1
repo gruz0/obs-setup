@@ -1,6 +1,9 @@
 # Draws the on-screen status badges. status_badges.lua starts it and writes the
 # state file: the token, one "colour|TEXT" line per badge, then "end". Lines
 # starting with "+" go in a second, smaller row.
+# A line "@mic|on, off or ignore|device id|talking level in dB" turns on the level
+# meter and the mic warnings. The level is read from Windows, so it is the mic
+# before OBS's filters and it moves while OBS has the mic muted.
 # It closes with OBS.
 # CentreX and Top: centred on the 2560 wide terminal and browser, below the
 # browser's tabs and address bar.
@@ -14,8 +17,100 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
+[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class DeviceEnumerator {}
+[ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDeviceEnumerator {
+    [PreserveSig] int EnumAudioEndpoints(int flow, int states, out IntPtr devices);
+    [PreserveSig] int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice device);
+    [PreserveSig] int GetDevice([MarshalAs(UnmanagedType.LPWStr)] string id, out IMMDevice device);
+}
+[ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDevice {
+    [PreserveSig] int Activate(ref Guid iid, int context, IntPtr options, [MarshalAs(UnmanagedType.IUnknown)] out object o);
+}
+[ComImport, Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioMeterInformation {
+    [PreserveSig] int GetPeakValue(out float peak);
+}
+
+// The peak level of a capture device, 0 to 1, or -1 when it is not there.
+public class MicMeter {
+    IAudioMeterInformation meter;
+    string opened;
+    int wait;
+    public float Read(string id) {
+        float peak;
+        if (meter != null && id == opened) {
+            if (meter.GetPeakValue(out peak) == 0) return peak;
+            meter = null;   // unplugged, or replaced
+        }
+        if (id == opened && wait-- > 0) return -1;   // look again every 2 s
+        opened = id;
+        wait = 40;
+        meter = Open(id);
+        return meter != null && meter.GetPeakValue(out peak) == 0 ? peak : -1;
+    }
+    static IAudioMeterInformation Open(string id) {
+        try {
+            IMMDeviceEnumerator all = (IMMDeviceEnumerator)new DeviceEnumerator();
+            IMMDevice device;
+            int found = id == "default" ? all.GetDefaultAudioEndpoint(1, 0, out device) : all.GetDevice(id, out device);   // 1: capture
+            if (found != 0) return null;
+            Guid iid = typeof(IAudioMeterInformation).GUID;
+            object o;
+            return device.Activate(ref iid, 23, IntPtr.Zero, out o) == 0 ? (IAudioMeterInformation)o : null;
+        } catch (COMException) { return null; }
+    }
+}
+
+// Decides what is wrong with the mic, from a level every 50 ms.
+public class MicWatch {
+    const int Window = 20, Needed = 8;          // talking: 0.4 s of the last second
+    const long Grace = 1500, Hold = 3000;       // finishing a sentence as you mute; how long the warning stays
+    const long Dead = 5000, Gone = 2000;
+    readonly bool[] loud = new bool[Window];
+    int at;
+    string state = "";
+    long changed, talked = -1, silentSince = -1, missingSince = -1;
+
+    public string Update(float peak, string newState, double thresholdDb, long ms) {
+        if (newState != state) {
+            state = newState;
+            changed = ms;
+            talked = -1;
+            Array.Clear(loud, 0, Window);
+        }
+        if (peak < 0) { if (missingSince < 0) missingSince = ms; } else missingSince = -1;
+        // Dead: below -60 dB, far under any mic's hiss.
+        if (peak >= 0 && peak < 0.001f) { if (silentSince < 0) silentSince = ms; } else silentSince = -1;
+        if (state != "on" && state != "off") return "";
+        if (missingSince >= 0 && ms - missingSince >= Gone) return "THE MIC IS NOT CONNECTED";
+        if (state == "on")
+            return silentSince >= 0 && ms - silentSince >= Dead ? "MIC IS ON BUT SENDS NOTHING" : "";
+
+        loud[at] = ms - changed >= Grace && peak > 0 && 20 * Math.Log10(peak) >= thresholdDb;
+        at = (at + 1) % Window;
+        int count = 0;
+        foreach (bool b in loud) if (b) count++;
+        if (count >= Needed) talked = ms;
+        return talked >= 0 && ms - talked < Hold ? "YOU'RE TALKING, BUT THE MIC IS OFF   Ctrl+Alt+M" : "";
+    }
+}
+
 // Stays on top, lets clicks through and never takes the keyboard focus.
 public class BadgeRow : Form {
+    const int Bars = 10, BarWide = 4, BarGap = 2, MeterWide = Bars * (BarWide + BarGap) - BarGap;
+    const int WarnTall = 40;
+    readonly Font big = new Font("Segoe UI", 15, FontStyle.Bold);
+    readonly MicMeter meter = new MicMeter();
+    readonly MicWatch watch = new MicWatch();
+    readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+    readonly Timer sampler = new Timer();
+    string micState = "", micId = "", warning = "";
+    double threshold = -20;
+    int mic = -1, shownBars, middle, high;
+    Rectangle warnBox;
+
     const int Padding_ = 9, Gap = 4, Tall = 30;
     const int Border = 2, Frame = Border + 4;   // light edge, then dark margin
     const int KeyPadding = 7, KeyTall = 22;
@@ -59,12 +154,39 @@ public class BadgeRow : Form {
         ShowInTaskbar = false;
         DoubleBuffered = true;
         Opacity = 0.92;
+        sampler.Interval = 50;
+        sampler.Tick += delegate { Sample(); };
+        sampler.Start();
     }
-    static Rectangle[] Arrange(string[] row, Font f, int padding, int y, int tall, out int width) {
+    public void SetMic(string state, string id, double thresholdDb) {
+        micState = state;
+        micId = id;
+        threshold = thresholdDb;
+    }
+    // From -36 dB: a mic hisses at about -29, which should look nearly empty.
+    int BarsFor(double db) {
+        return Math.Max(0, Math.Min(Bars, (int)Math.Ceiling((db + 36) / 3.6)));
+    }
+    void Sample() {
+        float peak = micState == "" ? -1 : meter.Read(micId);
+        string next = micState == "" ? "" : watch.Update(peak, micState, threshold, clock.ElapsedMilliseconds);
+        int level = peak > 0 ? BarsFor(20 * Math.Log10(peak)) : 0;
+        level = Math.Max(level, shownBars - 1);   // fall slowly enough to see
+        if (next != warning) {
+            warning = next;
+            shownBars = level;
+            Arrange();
+        } else if (level != shownBars) {
+            shownBars = level;
+            if (mic >= 0) Invalidate(boxes[mic]);
+        }
+    }
+    static Rectangle[] Line(string[] row, Font f, int padding, int y, int tall, int wider, out int width) {
         Rectangle[] result = new Rectangle[row.Length];
         int x = 0;
         for (int i = 0; i < row.Length; i++) {
             int w = TextRenderer.MeasureText(row[i], f).Width + 2 * padding;
+            if (i == wider) w += MeterWide + Padding_;
             result[i] = new Rectangle(x, y, w, tall);
             x += w + Gap;
         }
@@ -78,15 +200,28 @@ public class BadgeRow : Form {
         keys = newKeys;
         keyColours = newKeyColours;
         keyTexts = newKeyTexts;
+        middle = centreX;
+        high = top;
+        Arrange();
+    }
+    void Arrange() {
+        if (texts.Length == 0) return;
+        mic = Array.FindIndex(texts, t => t.StartsWith("MIC "));
         int first, second;
-        boxes = Arrange(texts, font, Padding_, Frame, Tall, out first);
-        keyBoxes = Arrange(keys, small, KeyPadding, Frame + Tall + Gap, KeyTall, out second);
+        boxes = Line(texts, font, Padding_, Frame, Tall, mic, out first);
+        keyBoxes = Line(keys, small, KeyPadding, Frame + Tall + Gap, KeyTall, -1, out second);
         int inner = Math.Max(first, second);
+        int warn = warning == "" ? 0 : TextRenderer.MeasureText(warning, big).Width + 4 * Padding_;
+        inner = Math.Max(inner, warn);
         for (int i = 0; i < boxes.Length; i++) boxes[i].Offset(Frame + (inner - first) / 2, 0);
         for (int i = 0; i < keyBoxes.Length; i++) keyBoxes[i].Offset(Frame + (inner - second) / 2, 0);
         int total = inner + 2 * Frame;
         int height = Tall + (keys.Length > 0 ? Gap + KeyTall : 0) + 2 * Frame;
-        Bounds = new Rectangle(centreX - total / 2, top, total, height);
+        if (warn > 0) {
+            warnBox = new Rectangle(Frame, height - Frame + Gap, inner, WarnTall);
+            height += Gap + WarnTall;
+        }
+        Bounds = new Rectangle(middle - total / 2, high, total, height);
         Invalidate();
     }
     protected override bool ShowWithoutActivation { get { return true; } }
@@ -105,7 +240,18 @@ public class BadgeRow : Form {
             e.Graphics.DrawRectangle(edge, Border / 2, Border / 2, Width - Border, Height - Border);
         for (int i = 0; i < boxes.Length; i++) {
             using (Brush brush = new SolidBrush(colours[i])) e.Graphics.FillRectangle(brush, boxes[i]);
-            TextRenderer.DrawText(e.Graphics, texts[i], font, boxes[i], Color.White,
+            Rectangle words = boxes[i];
+            if (i == mic) {
+                words.Width -= MeterWide + Padding_;
+                DrawMeter(e.Graphics, boxes[i]);
+            }
+            TextRenderer.DrawText(e.Graphics, texts[i], font, words, Color.White,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        }
+        if (warning != "") {
+            using (Brush brush = new SolidBrush(Color.FromArgb(255, 176, 32))) e.Graphics.FillRectangle(brush, warnBox);
+            using (Pen edge = new Pen(Color.White, 2)) e.Graphics.DrawRectangle(edge, warnBox);
+            TextRenderer.DrawText(e.Graphics, warning, big, warnBox, Color.FromArgb(26, 18, 0),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
         for (int i = 0; i < keyBoxes.Length; i++) {
@@ -113,6 +259,21 @@ public class BadgeRow : Form {
             TextRenderer.DrawText(e.Graphics, keys[i], small, keyBoxes[i], keyTexts[i],
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
+    }
+    // Ten rising bars, lit up to the level. The line underneath marks where talking starts.
+    void DrawMeter(Graphics g, Rectangle box) {
+        int left = box.Right - Padding_ - MeterWide, bottom = box.Bottom - 6;
+        Color lit = micState == "on" ? Color.White : Color.FromArgb(255, 176, 32);
+        using (Brush on = new SolidBrush(lit))
+        using (Brush off = new SolidBrush(Color.FromArgb(60, 255, 255, 255))) {
+            for (int i = 0; i < Bars; i++) {
+                int tall = 6 + i * 3 / 2;
+                g.FillRectangle(i < shownBars ? on : off, left + i * (BarWide + BarGap), bottom - tall, BarWide, tall);
+            }
+        }
+        int from = left + Math.Max(0, BarsFor(threshold) - 1) * (BarWide + BarGap);
+        using (Brush mark = new SolidBrush(Color.FromArgb(150, 255, 255, 255)))
+            g.FillRectangle(mark, from, bottom + 2, left + MeterWide - from, 2);
     }
 }
 '@
@@ -166,7 +327,15 @@ $timer.add_Tick({
         $script:cause = $cause
     }
 
-    $badges = @($lines | Where-Object { $_ -like "*|*" })
+    $mic = @($lines | Where-Object { $_ -like "@mic|*" })
+    if ($mic.Count) {
+        $part = $mic[0].Split("|")
+        $row.SetMic($part[1], $part[2], [double]$part[3])
+    } else {
+        $row.SetMic("", "", 0)
+    }
+
+    $badges = @($lines | Where-Object { $_ -like "*|*" -and $_ -notlike "@*" })
     $text = $badges -join "`n"
     if ($text -eq $script:shown) { return }
     $script:shown = $text

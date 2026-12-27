@@ -20,6 +20,7 @@ local MIC = "Microphone"
 local MUSIC = "Music"
 local state_file, token, last
 local show_keys = true
+local talking_level = -20   -- dB: above this counts as talking
 
 local stream = { phase = "off", since = 0 }  -- off, starting, live, ending
 local LEAD = 30000                           -- you press after the good part, so go back this far
@@ -44,6 +45,24 @@ local function mic_badge()
     local muted = obs.obs_source_muted(source)
     obs.obs_source_release(source)
     return muted and "grey|MIC OFF" or "red|MIC ON"
+end
+
+-- For the panel's level meter and warnings, which it reads from Windows itself. Muted
+-- on Privacy and Starting is on purpose, so no warnings there.
+local function mic_line(current)
+    local source = obs.obs_get_source_by_name(MIC)
+    if source == nil then return nil end
+    local muted = obs.obs_source_muted(source)
+    local settings = obs.obs_source_get_settings(source)
+    local device = obs.obs_data_get_string(settings, "device_id")
+    obs.obs_data_release(settings)
+    obs.obs_source_release(source)
+    local state = "on"
+    if muted then
+        current = current or ""
+        state = (current:find("Privacy") or current:find("Starting")) and "ignore" or "off"
+    end
+    return "@mic|" .. state .. "|" .. (device ~= "" and device or "default") .. "|" .. talking_level
 end
 
 local function record_badge(elapsed)
@@ -229,6 +248,7 @@ function badge_lines()
     if streaming_setup or stream.phase ~= "off" then add(live) end
 
     local current = current_scene()
+    add(mic_line(current))
     local keys, lit = {}, false
     if show_keys then keys, lit = key_row(current, streaming_setup) end
     -- The lit shortcut names the scene; without one the top row has to.
@@ -275,11 +295,13 @@ end
 
 function script_defaults(settings)
     obs.obs_data_set_default_bool(settings, "show_keys", true)
+    obs.obs_data_set_default_int(settings, "talking_level", -20)
 end
 
 function script_properties()
     local properties = obs.obs_properties_create()
     obs.obs_properties_add_bool(properties, "show_keys", "Show the scene shortcuts under the badges")
+    obs.obs_properties_add_int_slider(properties, "talking_level", "Talking level (dB)", -35, -5, 1)
     return properties
 end
 
@@ -291,6 +313,7 @@ end
 
 function script_update(settings)
     show_keys = obs.obs_data_get_bool(settings, "show_keys")
+    talking_level = obs.obs_data_get_int(settings, "talking_level")
 end
 
 -- Ctrl+Alt+B until another key is chosen under Settings > Hotkeys.
