@@ -4,6 +4,7 @@
 # A line "@mic|on, off or ignore|device id|talking level in dB" turns on the level
 # meter and the mic warnings. The level is read from Windows, so it is the mic
 # before OBS's filters and it moves while OBS has the mic muted.
+# A line "@cam|x|y|width|height" draws a dashed box there: what the camera covers.
 # It closes with OBS.
 # CentreX and Top: centred on the 2560 wide terminal and browser, below the
 # browser's tabs and address bar.
@@ -94,6 +95,47 @@ public class MicWatch {
         foreach (bool b in loud) if (b) count++;
         if (count >= Needed) talked = ms;
         return talked >= 0 && ms - talked < Hold ? "YOU'RE TALKING, BUT THE MIC IS OFF   Ctrl+Alt+M" : "";
+    }
+}
+
+// A dashed box on screen where the camera covers the window in the video. Only a
+// 1 px line is drawn, so the text there stays readable, and clicks pass through it.
+public class CameraOutline : Form {
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int tall, uint flags);
+    public CameraOutline() {
+        FormBorderStyle = FormBorderStyle.None;
+        StartPosition = FormStartPosition.Manual;
+        ShowInTaskbar = false;
+        DoubleBuffered = true;
+        BackColor = TransparencyKey = Color.Magenta;   // this colour is see-through
+        Opacity = 0.85;
+    }
+    public void Place(int x, int y, int w, int tall) {
+        Rectangle to = new Rectangle(x, y, w, tall);
+        if (Bounds != to) {
+            Bounds = to;
+            Invalidate();
+        }
+        if (!Visible) Show();
+    }
+    public void Restore() { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x53); }
+    protected override bool ShowWithoutActivation { get { return true; } }
+    protected override CreateParams CreateParams {
+        get {
+            CreateParams p = base.CreateParams;
+            // topmost, click-through, tool window, layered, no activation
+            p.ExStyle |= 0x8 | 0x20 | 0x80 | 0x80000 | 0x08000000;
+            return p;
+        }
+    }
+    protected override void OnPaint(PaintEventArgs e) {
+        // Amber dashes on a dark line, to show on a black terminal and a white page.
+        Rectangle box = new Rectangle(0, 0, Width - 1, Height - 1);
+        using (Pen under = new Pen(Color.FromArgb(25, 26, 24))) e.Graphics.DrawRectangle(under, box);
+        using (Pen dashes = new Pen(Color.FromArgb(228, 172, 92))) {
+            dashes.DashPattern = new float[] { 8, 6 };
+            e.Graphics.DrawRectangle(dashes, box);
+        }
     }
 }
 
@@ -303,6 +345,8 @@ $ink = @{
 }
 $row = New-Object BadgeRow
 $row.Text = "OBS status badges"
+$outline = New-Object CameraOutline
+$outline.Text = "OBS camera outline"
 $script:shown = ""
 $script:ticks = 0
 $script:cause = ""
@@ -325,6 +369,15 @@ $timer.add_Tick({
             Add-Content $log "$(Get-Date -Format s) put back in front of: $cause"
         }
         $script:cause = $cause
+        if ($outline.Visible) { $outline.Restore() }
+    }
+
+    $cam = @($lines | Where-Object { $_ -like "@cam|*" })
+    if ($cam.Count) {
+        $part = $cam[0].Split("|")
+        $outline.Place($part[1], $part[2], $part[3], $part[4])
+    } elseif ($outline.Visible) {
+        $outline.Hide()
     }
 
     $mic = @($lines | Where-Object { $_ -like "@mic|*" })

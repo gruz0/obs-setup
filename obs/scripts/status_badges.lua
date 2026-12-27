@@ -20,6 +20,7 @@ local MIC = "Microphone"
 local MUSIC = "Music"
 local state_file, token, last
 local show_keys = true
+local show_outline = true
 local talking_level = -20   -- dB: above this counts as talking
 
 local stream = { phase = "off", since = 0 }  -- off, starting, live, ending
@@ -188,6 +189,27 @@ local function has_small_camera(current)
     return current == "03 - Browser" or current == "04 - Terminal" or current == "05 - Files"
 end
 
+-- Where the small camera and its name tag cover the window: the frame in
+-- corner-frame.html, moved as far as its group is. The captured windows fill the screen
+-- from 0,0, so a place in the video is the same place on screen.
+local CAMERA = { x = 2070, y = 929, w = 447, h = 497 }
+
+local function camera_line(current)
+    if not show_outline or not has_small_camera(current) then return nil end
+    local source = obs.obs_get_source_by_name("Shared Camera Group")
+    if source == nil then return nil end
+    local line
+    local item = obs.obs_scene_find_source(obs.obs_scene_from_source(source), "Camera Group")
+    if item ~= nil and obs.obs_sceneitem_visible(item) then
+        local position = obs.vec2()
+        obs.obs_sceneitem_get_pos(item, position)
+        line = string.format("@cam|%d|%d|%d|%d", math.floor(CAMERA.x + position.x + 0.5),
+                             math.floor(CAMERA.y + position.y + 0.5), CAMERA.w, CAMERA.h)
+    end
+    obs.obs_source_release(source)
+    return line
+end
+
 -- F8, on the scenes where it matters: amber while that scene's camera is hidden.
 local function camera_key(current)
     local scene_name, item_name
@@ -249,6 +271,7 @@ function badge_lines()
 
     local current = current_scene()
     add(mic_line(current))
+    add(camera_line(current))
     local keys, lit = {}, false
     if show_keys then keys, lit = key_row(current, streaming_setup) end
     -- The lit shortcut names the scene; without one the top row has to.
@@ -295,12 +318,14 @@ end
 
 function script_defaults(settings)
     obs.obs_data_set_default_bool(settings, "show_keys", true)
+    obs.obs_data_set_default_bool(settings, "show_outline", true)
     obs.obs_data_set_default_int(settings, "talking_level", -20)
 end
 
 function script_properties()
     local properties = obs.obs_properties_create()
     obs.obs_properties_add_bool(properties, "show_keys", "Show the scene shortcuts under the badges")
+    obs.obs_properties_add_bool(properties, "show_outline", "Outline on screen where the camera covers the window")
     obs.obs_properties_add_int_slider(properties, "talking_level", "Talking level (dB)", -35, -5, 1)
     return properties
 end
@@ -313,6 +338,7 @@ end
 
 function script_update(settings)
     show_keys = obs.obs_data_get_bool(settings, "show_keys")
+    show_outline = obs.obs_data_get_bool(settings, "show_outline")
     talking_level = obs.obs_data_get_int(settings, "talking_level")
 end
 
