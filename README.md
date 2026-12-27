@@ -144,7 +144,7 @@ RNNoise made my voice sound like I was in a barrel with the balcony door open, a
 
 ### Music
 
-A VLC Video Source plays [StreamBeats](https://streambeats.com/genre/synthwave/) synthwave from `D:\Videos\Music`, shuffled and looping, at -28 dB so it stays under the voice. It is set to Monitor and Output, so I hear it too: wear headphones, or the mic picks it up. It needs 64-bit VLC. It sits in the `Shared Microphone` scene, so every scene with the mic has it, and on its own in Privacy, so a break is not silent. Muting the mic leaves the music playing.
+A VLC Video Source plays [StreamBeats](https://streambeats.com/genre/synthwave/) synthwave from `D:\Videos\Music`, shuffled and looping, at -18 dB. A Compressor on it listens to the mic (sidechain: ratio 1.5, threshold -40 dB, attack 50 ms, release 1000 ms) and lowers it about 10 dB while I talk; with the mic muted it stays up. It is set to Monitor and Output, so I hear it too: wear headphones, or the mic picks it up. It needs 64-bit VLC. It sits in the `Shared Microphone` scene, so every scene with the mic has it, and on its own in Privacy, so a break is not silent. Muting the mic leaves the music playing, at full level.
 
 StreamBeats publishes its own [licence](https://streambeats.com/licensing/): read it before using the music. I credit it in every stream description. The files are not in this repo.
 
