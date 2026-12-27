@@ -85,16 +85,16 @@ stream-tmux() {
 - **The camera gets out of the way.** Ctrl+Alt+Up moves the small camera to the top right when it covers something, and back.
 - **I see what the camera hides.** A dashed outline on my screen shows where viewers see the camera. It is not in the video, and clicks pass through it.
 - **Shortcuts stay in OBS.** Ctrl+Alt+M doesn't also type into the terminal.
-- **Badges I can't miss**, so I don't talk into a muted mic or forget I'm recording, with the camera, scene, mark and music shortcuts underneath and the current scene lit. The camera and music keys turn amber while off.
+- **Badges I can't miss**, so I don't talk into a muted mic, think I'm on camera when I'm not or forget I'm recording, with the scene, mark, camera and music shortcuts underneath and the current scene lit. The music key turns amber while paused.
 - **The mic is checked, not just switched on.** Its badge has a level meter that moves even while muted, and the panel warns in amber if I talk with the mic off, if the mic is on but sends nothing, or if it is unplugged. Privacy and Starting mute on purpose, so talking there is fine.
 
 Mic on:
 
-![Badges: stream setup, mic on, rec off, offline; shortcuts with Browser lit](docs/badges-mic-on.png)
+![Badges: stream setup, mic on, camera on, rec off, offline; shortcuts with Browser lit](docs/badges-mic-on.png)
 
 Mic off:
 
-![Badges: stream setup, mic off, rec off, offline; shortcuts with Privacy lit in amber](docs/badges-mic-off.png)
+![Badges: stream setup, mic off, camera off, rec off, offline; shortcuts with Privacy lit in amber](docs/badges-mic-off.png)
 
 Only I see them: no scene captures them, and clicks pass through. Once the keys are second nature, untick **Show the scene shortcuts under the badges** under Tools > Scripts; the current scene then moves back into the top row.
 
@@ -243,7 +243,7 @@ That makes a dated folder in `D:\Videos\StreamSettings`. Start with it and OBS o
 | `scene_switcher.lua` | Follows the focused window. Keep OBS's built-in Automatic Scene Switcher stopped: it would switch away from Privacy, Starting and Ending |
 | `claim_hotkeys.lua` | Claims Ctrl+Alt 0-7, number pad, M, F, B, End and the four arrows, plus F8 and F9, while OBS is open. If you change shortcuts in OBS, change its list too |
 | `camera_corner.lua` | Moves the small camera between the bottom and top right corners |
-| `status_badges.lua` and `.ps1` | Draw the badges: setup, mic, recording time, stream state, dropped frames, and the scene shortcuts with the current one lit, plus the panic key in the streaming setup. The panel reads the mic level from Windows, before OBS's filters; set what counts as talking under Tools > Scripts. With a delay they count down until viewers see the start and the end. On Browser, Terminal and Files they also outline where the camera covers the window; untick that under Tools > Scripts |
+| `status_badges.lua` and `.ps1` | Draw the badges: setup, mic, camera, recording time, stream state, dropped frames, and the scene shortcuts with the current one lit, plus the panic key in the streaming setup. The panel reads the mic level from Windows, before OBS's filters; set what counts as talking under Tools > Scripts. With a delay they count down until viewers see the start and the end. On Browser, Terminal and Files they also outline where the camera covers the window; untick that under Tools > Scripts |
 
 ## Saving changes back
 

@@ -45,7 +45,7 @@ local function mic_badge()
     if source == nil then return nil end
     local muted = obs.obs_source_muted(source)
     obs.obs_source_release(source)
-    return muted and "grey|MIC OFF" or "red|MIC ON"
+    return muted and "grey|MIC OFF" or "green|MIC ON"
 end
 
 -- For the panel's level meter and warnings, which it reads from Windows itself. Muted
@@ -210,30 +210,32 @@ local function camera_line(current)
     return line
 end
 
--- F8, on the scenes where it matters: amber while that scene's camera is hidden.
-local function camera_key(current)
+-- Whether viewers see you: the big camera on Talk and Ending, the small one on Browser,
+-- Terminal and Files. F8 hides it, except on Ending.
+local function camera_badge(current)
+    if current == "07 - Ending" then return "green|CAM ON" end
     local scene_name, item_name
     if current == "02 - Talk" then
         scene_name, item_name = current, "Talk Camera + Frame"
     elseif has_small_camera(current) then
         scene_name, item_name = "Shared Camera Group", "Camera Group"
     end
-    local hidden = false
+    local shown = false
     if scene_name then
         local source = obs.obs_get_source_by_name(scene_name)
         if source ~= nil then
             local item = obs.obs_scene_find_source(obs.obs_scene_from_source(source), item_name)
-            hidden = item ~= nil and not obs.obs_sceneitem_visible(item)
+            shown = item ~= nil and obs.obs_sceneitem_visible(item)
             obs.obs_source_release(source)
         end
     end
-    return hidden and "+amber|F8 Camera off" or "+dim|F8 Camera"
+    return shown and "green|CAM ON" or "grey|CAM OFF"
 end
 
 -- The second row, lines starting with "+": one entry for each numbered scene, as
 -- "01 - Privacy / Break" is on Ctrl+Alt+1. Also says whether the current scene is one.
 local function key_row(current, streaming_setup)
-    local row, lit = { camera_key(current), "+label|Ctrl+Alt" }, false
+    local row, lit = { "+label|Ctrl+Alt" }, false
     for _, name in ipairs(obs.obs_frontend_get_scene_names() or {}) do
         local number, label = name:match("^0*(%d+) %- ([^/]+)")
         if number then
@@ -265,6 +267,7 @@ function badge_lines()
     local function add(badge) if badge then lines[#lines + 1] = badge end end
 
     add(mic_badge())
+    add(camera_badge(current_scene()))
     add(record_badge(elapsed))
     local live, warning = stream_badges(time)
     if streaming_setup or stream.phase ~= "off" then add(live) end
