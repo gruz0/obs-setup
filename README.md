@@ -65,6 +65,9 @@ stream-tmux() {
   HISTFILE=/dev/null tmux -L stream new-session \; set -g status-style 'bg=colour179,fg=black' \
     \; set -g set-titles on \; set -g set-titles-string stream-tmux
 }
+# Its shells must not save history, or zsh fails to lock /dev/null. Keep this below
+# oh-my-zsh, which raises SAVEHIST.
+[[ $HISTFILE == /dev/null ]] && SAVEHIST=0
 ```
 
 **Why `stream-chrome`?** The same reason. `recording.sh` and `streaming.sh` open Chrome with its own profile, so my history, bookmarks and autofill can't appear in the address bar, and name its window `stream-chrome`, which is the only browser window OBS captures. Don't turn on Chrome sync in that profile, or all of that comes back. A second window there (Ctrl+N) isn't captured.
