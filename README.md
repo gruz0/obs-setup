@@ -182,7 +182,7 @@ Desktop sound isn't captured, so anything played in a browser is silent for view
 | `broadcast.py`, `open_broadcast.ps1` | Save broadcast settings and pre-fill the dialog |
 | `organize.ps1` | After OBS closes, moves that session's recordings into their own folder |
 | `set_camera.ps1` | Sets the webcam; `-WhiteBalance 4500` overrides the choice by the clock |
-| `open_chrome.ps1` | Opens the stream browser: its own profile, window named `stream-chrome` |
+| `open_chrome.ps1` | Opens the stream browser: its own profile, window named `stream-chrome`, with the pages I show most in tabs |
 | `export.py` | Refreshes `obs/` from the live settings |
 
 ### Restore

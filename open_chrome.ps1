@@ -1,6 +1,7 @@
 # Opens the browser viewers see, unless it is already open. It has its own profile, so
 # none of your history, bookmarks or autofill shows up, and its window is named
-# stream-chrome, which is the only browser window OBS captures.
+# stream-chrome, which is the only browser window OBS captures. It starts with the pages I
+# show most, one tab each.
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
@@ -15,4 +16,8 @@ Start-Process chrome.exe -ArgumentList @(
     "--window-name=stream-chrome"
     "--no-first-run"
     "--no-default-browser-check"
+    "https://say42.com/"
+    "https://alexkadyrov.com/"
+    "https://github.com/say42hq"
+    "https://github.com/gruz0"
 )
