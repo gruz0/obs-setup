@@ -15,7 +15,7 @@ for (const list of document.querySelectorAll('.links')) {
 // The title is shrunk until it fits its box, so a long one never spills over.
 document.fonts.ready.then(() => {
     for (const heading of document.querySelectorAll('[data-topic]')) {
-        heading.textContent = (window.STREAM && window.STREAM.title) || 'Live coding and experiments';
+        heading.textContent = (window.STREAM && window.STREAM.title) || 'Live (vibe-)coding and experiments';
         let size = Number(heading.dataset.size);
         heading.style.fontSize = size + 'px';
         while (size > 48 && (heading.scrollHeight > Number(heading.dataset.height)

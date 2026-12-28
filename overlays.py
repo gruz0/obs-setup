@@ -17,7 +17,7 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parent / "overlays"
 TARGET = Path(os.environ.get("OVERLAYS_DIR", "/mnt/d/Videos/Overlays"))
-NO_TOPIC = "Live coding and experiments"
+NO_TOPIC = "Live (vibe-)coding and experiments"
 EDGE = "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 
 
