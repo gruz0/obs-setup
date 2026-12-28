@@ -7,6 +7,8 @@
 # A line "@cam|x|y|width|height" draws a dashed box there: what the camera covers.
 # With a line "@keys|hold" the second row shows only while Ctrl+Alt is held.
 # A line "@frame|red" or "@frame|amber" colours the panel's edge.
+# A line "@count|end|muted|beeps" is the Starting page's clock: when it runs out, as a
+# GetTickCount value. Its last ten seconds show large in the middle of the screen.
 # It closes with OBS.
 # CentreX and Top: centred on the 2560 wide terminal and browser, below the
 # browser's tabs and address bar.
@@ -150,6 +152,100 @@ public class CameraOutline : Form {
         using (Pen dashes = new Pen(Color.FromArgb(228, 172, 92))) {
             dashes.DashPattern = new float[] { 8, 6 };
             e.Graphics.DrawRectangle(dashes, box);
+        }
+    }
+}
+
+// The last ten seconds of the Starting page, large in the middle of the screen, then
+// what to do. Scenes do not capture it, and clicks pass through.
+public class StartCountdown : Form {
+    readonly Font huge = new Font("Segoe UI", 150, FontStyle.Bold);
+    readonly Font head = new Font("Segoe UI", 54, FontStyle.Bold);
+    readonly Font line = new Font("Segoe UI", 24, FontStyle.Regular);
+    readonly System.Media.SoundPlayer first = Tone(880, 250), last = Tone(1175, 120);
+    readonly Timer sampler = new Timer();
+    readonly int centreX, centreY;
+    long end = -1;
+    int stage = -1;
+    bool muted, beeps;
+
+    public StartCountdown(int x, int y) {
+        centreX = x;
+        centreY = y;
+        FormBorderStyle = FormBorderStyle.None;
+        StartPosition = FormStartPosition.Manual;
+        ShowInTaskbar = false;
+        DoubleBuffered = true;
+        Opacity = 0.93;
+        sampler.Interval = 50;
+        sampler.Tick += delegate { Sample(); };
+        sampler.Start();
+    }
+    // end below 0: no countdown.
+    public void Set(long endTick, bool micMuted, bool sound) {
+        beeps = sound;
+        end = endTick;
+        if (micMuted != muted) {
+            muted = micMuted;
+            Invalidate();
+        }
+    }
+    // -1: nothing yet. 10 to 1: seconds left. 0: time.
+    public static int Stage(long left) {
+        if (left > 10000) return -1;
+        return left <= 0 ? 0 : (int)((left + 999) / 1000);
+    }
+    void Sample() {
+        int now = end < 0 ? -1 : Stage(end - unchecked((uint)Environment.TickCount));
+        if (now == stage) return;
+        stage = now;
+        if (stage < 0) { Hide(); return; }
+        int w = stage > 0 ? 340 : 1040, tall = stage > 0 ? 300 : 250;
+        Bounds = new Rectangle(centreX - w / 2, centreY - tall / 2, w, tall);
+        Invalidate();
+        if (!Visible) Show();
+        if (beeps && stage == 10) first.Play();
+        if (beeps && stage >= 1 && stage <= 3) last.Play();
+    }
+    // A short sine beep, faded at both ends so it does not click.
+    static System.Media.SoundPlayer Tone(int hertz, int ms) {
+        const int Rate = 44100;
+        int samples = Rate * ms / 1000, fade = Rate / 100;
+        System.IO.MemoryStream wave = new System.IO.MemoryStream();
+        System.IO.BinaryWriter w = new System.IO.BinaryWriter(wave);
+        w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + 2 * samples);
+        w.Write(Encoding.ASCII.GetBytes("WAVEfmt ")); w.Write(16); w.Write((short)1); w.Write((short)1);
+        w.Write(Rate); w.Write(2 * Rate); w.Write((short)2); w.Write((short)16);
+        w.Write(Encoding.ASCII.GetBytes("data")); w.Write(2 * samples);
+        for (int i = 0; i < samples; i++) {
+            double volume = 0.25 * Math.Min(1.0, Math.Min(i, samples - 1 - i) / (double)fade);
+            w.Write((short)(32767 * volume * Math.Sin(2 * Math.PI * hertz * i / Rate)));
+        }
+        wave.Position = 0;
+        System.Media.SoundPlayer player = new System.Media.SoundPlayer(wave);
+        player.Load();
+        return player;
+    }
+    protected override bool ShowWithoutActivation { get { return true; } }
+    protected override CreateParams CreateParams {
+        get {
+            CreateParams p = base.CreateParams;
+            // topmost, click-through, tool window, layered, no activation
+            p.ExStyle |= 0x8 | 0x20 | 0x80 | 0x80000 | 0x08000000;
+            return p;
+        }
+    }
+    protected override void OnPaint(PaintEventArgs e) {
+        Color amber = Color.FromArgb(228, 172, 92), cream = Color.FromArgb(248, 237, 213);
+        e.Graphics.Clear(Color.FromArgb(25, 26, 24));
+        using (Pen edge = new Pen(amber, 6)) e.Graphics.DrawRectangle(edge, 3, 3, Width - 6, Height - 6);
+        TextFormatFlags centred = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter;
+        if (stage > 0) {
+            TextRenderer.DrawText(e.Graphics, stage.ToString(), huge, ClientRectangle, cream, centred);
+        } else {
+            TextRenderer.DrawText(e.Graphics, "SWITCH TO TALK", head, new Rectangle(0, 24, Width, 130), amber, centred);
+            string keys = muted ? "Ctrl+Alt+2, then Ctrl+Alt+M" : "Ctrl+Alt+2";
+            TextRenderer.DrawText(e.Graphics, keys, line, new Rectangle(0, 150, Width, 70), cream, centred);
         }
     }
 }
@@ -381,6 +477,8 @@ $ink = @{
 }
 $row = New-Object BadgeRow
 $row.Text = "OBS status badges"
+$countdown = New-Object StartCountdown $CentreX, 720
+$countdown.Text = "OBS start countdown"
 $outline = New-Object CameraOutline
 $outline.Text = "OBS camera outline"
 $script:shown = ""
@@ -406,6 +504,14 @@ $timer.add_Tick({
         }
         $script:cause = $cause
         if ($outline.Visible) { $outline.Restore() }
+    }
+
+    $count = @($lines | Where-Object { $_ -like "@count|*" })
+    if ($count.Count) {
+        $part = $count[0].Split("|")
+        $countdown.Set($part[1], $part[2] -eq "1", $part[3] -eq "1")
+    } else {
+        $countdown.Set(-1, $false, $false)
     }
 
     $cam = @($lines | Where-Object { $_ -like "@cam|*" })

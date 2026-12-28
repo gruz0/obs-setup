@@ -23,6 +23,9 @@ local show_keys = true
 local show_outline = true
 local hold_keys = true       -- the shortcuts only while Ctrl+Alt is held
 local break_since = nil      -- when the Privacy scene came on
+local COUNTDOWN = 5 * 60000  -- as MINUTES in overlays/starting.html
+local starting_end = nil     -- when the Starting page's clock runs out
+local show_countdown, countdown_beeps = true, true
 local talking_level = -20   -- dB: above this counts as talking
 
 local stream = { phase = "off", since = 0 }  -- off, starting, live, ending
@@ -239,6 +242,26 @@ local function frame_line(on_break)
     return nil
 end
 
+-- The Starting page's clock, which restarts when the scene comes on and when the stream
+-- is started. The panel's process counts its last seconds down on screen, but only
+-- while something is going out.
+local function countdown_line(current, time)
+    if not (current and current:find("Starting")) then
+        starting_end = nil
+        return nil
+    end
+    starting_end = starting_end or time + COUNTDOWN
+    local going_out = obs.obs_frontend_recording_active() or stream.phase == "starting" or stream.phase == "live"
+    if not (show_countdown and going_out) then return nil end
+    local muted = false
+    local source = obs.obs_get_source_by_name(MIC)
+    if source ~= nil then
+        muted = obs.obs_source_muted(source)
+        obs.obs_source_release(source)
+    end
+    return string.format("@count|%.0f|%d|%d", starting_end, muted and 1 or 0, countdown_beeps and 1 or 0)
+end
+
 -- Whether viewers see you: the big camera on Talk and Ending, the small one on Browser,
 -- Terminal and Files. F8 hides it, except on Ending.
 local function camera_badge(current)
@@ -316,6 +339,7 @@ function badge_lines()
         add(scene_badge(current))
     end
     add(frame_line(on_break))
+    add(countdown_line(current, time))
     if put_away then
         if music_paused() then add("amber|MUSIC OFF") end
         add("@keys|hold")
@@ -351,6 +375,7 @@ function badge_event(event)
     if phase == "starting" then
         dropped, dropping_until = 0, 0
         pressed_at, recording = now(), nil
+        if starting_end then starting_end = now() + COUNTDOWN end
     end
     stream.phase, stream.since = phase, now()
 end
@@ -364,6 +389,8 @@ function script_defaults(settings)
     obs.obs_data_set_default_bool(settings, "show_keys", true)
     obs.obs_data_set_default_bool(settings, "show_outline", true)
     obs.obs_data_set_default_bool(settings, "hold_keys", true)
+    obs.obs_data_set_default_bool(settings, "show_countdown", true)
+    obs.obs_data_set_default_bool(settings, "countdown_beeps", true)
     obs.obs_data_set_default_int(settings, "talking_level", -20)
 end
 
@@ -371,6 +398,8 @@ function script_properties()
     local properties = obs.obs_properties_create()
     obs.obs_properties_add_bool(properties, "show_keys", "Show the scene shortcuts under the badges")
     obs.obs_properties_add_bool(properties, "hold_keys", "Show them only while I hold Ctrl+Alt")
+    obs.obs_properties_add_bool(properties, "show_countdown", "Count down on screen at the end of Starting")
+    obs.obs_properties_add_bool(properties, "countdown_beeps", "Beep at 10, 3, 2 and 1")
     obs.obs_properties_add_bool(properties, "show_outline", "Outline on screen where the camera covers the window")
     obs.obs_properties_add_int_slider(properties, "talking_level", "Talking level (dB)", -35, -5, 1)
     return properties
@@ -386,6 +415,8 @@ function script_update(settings)
     show_keys = obs.obs_data_get_bool(settings, "show_keys")
     show_outline = obs.obs_data_get_bool(settings, "show_outline")
     hold_keys = obs.obs_data_get_bool(settings, "hold_keys")
+    show_countdown = obs.obs_data_get_bool(settings, "show_countdown")
+    countdown_beeps = obs.obs_data_get_bool(settings, "countdown_beeps")
     talking_level = obs.obs_data_get_int(settings, "talking_level")
 end
 
