@@ -80,7 +80,7 @@ stream-tmux() {
 - **The camera sets itself.** A Windows restart resets it, so every start puts my values back, with a daylight White Balance from 09:00 to 17:00.
 - **Windows place themselves.** Chrome, Edge, Terminal, File Explorer and Photos go to 0,0 at full size, OBS takes the strip on the right.
 - **Scenes follow my focus** between browser, terminal and files, but never leave Privacy, Starting or Ending on their own.
-- **Music comes from OBS**, not a browser: shuffled [StreamBeats](https://streambeats.com) synthwave on every scene.
+- **Music comes from OBS**, not a browser: shuffled [StreamBeats](https://streambeats.com) synthwave on every scene. It pauses once both recording and stream have stopped, and the next one starts it again.
 - **Good moments are one key away.** Ctrl+Alt+B notes where you are in the video, 30 seconds back since you press late, in a `.markers.txt` next to the recording. The panel confirms it.
 - **The camera gets out of the way.** Ctrl+Alt+Up moves the small camera to the top right when it covers something, and back.
 - **I see what the camera hides.** A dashed outline on my screen shows where viewers see the camera. It is not in the video, and clicks pass through it.
@@ -157,6 +157,8 @@ RNNoise made my voice sound like I was in a barrel with the balcony door open, a
 ### Music
 
 A VLC Video Source plays [StreamBeats](https://streambeats.com/genre/synthwave/) synthwave from `D:\Videos\Music`, shuffled and looping, at -18 dB. A Compressor on it listens to the mic (sidechain: ratio 1.5, threshold -40 dB, attack 50 ms, release 1000 ms) and lowers it about 10 dB while I talk; with the mic muted it stays up. It is set to Monitor and Output, so I hear it too: wear headphones, or the mic picks it up. It needs 64-bit VLC. It sits in the `Shared Microphone` scene, so every scene with the mic has it, and on its own in Privacy, so a break is not silent. Muting the mic leaves the music playing, at full level.
+
+`music_pause.lua` pauses it when both recording and stream have stopped, and resumes it when either starts. Music I pause myself stays paused.
 
 StreamBeats publishes its own [licence](https://streambeats.com/licensing/): read it before using the music. I credit it in every stream description. The files are not in this repo.
 
@@ -243,6 +245,7 @@ That makes a dated folder in `D:\Videos\StreamSettings`. Start with it and OBS o
 | `fit_stream_window.lua` | Sizes Chrome, Edge, Terminal, File Explorer and Photos when OBS starts, and Explorer and Photos whenever you focus them (Edge 1 px narrower, or Chrome stops drawing underneath it and the stream freezes), then puts OBS to their right and keeps it on screen, as the delay countdown would widen it |
 | `scene_switcher.lua` | Follows the focused window. Keep OBS's built-in Automatic Scene Switcher stopped: it would switch away from Privacy, Starting and Ending |
 | `claim_hotkeys.lua` | Claims Ctrl+Alt 0-7, number pad, M, F, B, End and the four arrows, plus F8 and F9, while OBS is open. If you change shortcuts in OBS, change its list too |
+| `music_pause.lua` | Pauses the music once both recording and stream have stopped |
 | `camera_corner.lua` | Moves the small camera between the bottom and top right corners |
 | `status_badges.lua` and `.ps1` | Draw the badges: setup, mic, camera, recording time, stream state, dropped frames, and, while Ctrl+Alt is held, the scene shortcuts with the current one lit, plus the panic key in the streaming setup. The panel reads the mic level from Windows, before OBS's filters; set what counts as talking under Tools > Scripts. With a delay they count down until viewers see the start and the end. On Browser, Terminal and Files they also outline where the camera covers the window; untick that under Tools > Scripts |
 
