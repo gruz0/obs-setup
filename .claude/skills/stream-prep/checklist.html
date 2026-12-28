@@ -268,7 +268,7 @@ const tasks=[
  ['restore','wrap','Phone and workspace restored','Notifications back on, stream windows closed, and a short note on the next step.']
 ].map(([id,section,title,detail,important=false])=>({id,section,title,detail,important}));
 const hotkeyLabels={starting:'starting',talk:'talk',browser:'browser',terminal:'terminal',files:'files',ending:'ending',privacy:'privacy',mic:'mic',camera:'camera',record:'record',panic:'panic'};
-const defaults={delay:60,record:true,hotkeys:{starting:'Ctrl + Alt + 6',talk:'Ctrl + Alt + 2',browser:'Ctrl + Alt + 3',terminal:'Ctrl + Alt + 4',files:'Ctrl + Alt + 5',ending:'Ctrl + Alt + 7',privacy:'Ctrl + Alt + 1',mic:'Ctrl + Alt + M',camera:'F8',record:'F9',panic:'Ctrl + Alt + End'}};
+const defaults={delay:30,record:true,hotkeys:{starting:'Ctrl + Alt + 6',talk:'Ctrl + Alt + 2',browser:'Ctrl + Alt + 3',terminal:'Ctrl + Alt + 4',files:'Ctrl + Alt + 5',ending:'Ctrl + Alt + 7',privacy:'Ctrl + Alt + 1',mic:'Ctrl + Alt + M',camera:'F8',record:'F9',panic:'Ctrl + Alt + End'}};
 // Earlier defaults, saved in this browser: replaced by the current ones.
 const oldHotkeys={browser:['Ctrl + Alt + 2 / Num2','Ctrl + Alt + 3 / Num3'],terminal:['Ctrl + Alt + 3 / Num3','Ctrl + Alt + 4 / Num4'],privacy:['Ctrl + Alt + 4 / Num4','Ctrl + Alt + 1 / Num1']};
 const $=id=>document.getElementById(id);

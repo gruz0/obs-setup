@@ -72,7 +72,7 @@ those boxes: that click goes live once the delay has passed, with no Go Live ste
 `'06 - Starting'` to the command starts on the Starting page with the mic muted, so there is
 time to check.
 
-The 60 s stream delay means chat replies reach viewers over a minute late. It is also the
+The 30 s stream delay means chat replies reach viewers over half a minute late. It is also the
 safety net: "Stop Streaming (discard delay)" drops what has not been sent yet.
 
 ## 5. Start OBS

@@ -77,6 +77,7 @@ stream-tmux() {
 - **One command to start.** `./recording.sh` or `./streaming.sh`, each with its own profile.
 - **The broadcast form fills itself.** Title, description, thumbnail and the rest come from a saved folder.
 - **The title is on screen too.** The Talk and Starting pages show the title from that folder.
+- **Viewers know why I answer late.** When streaming, shield-style badges show the delay, an invitation to chat and 18+: under the text on Starting, Talk and Privacy, with delay and chat in place of the name under the small camera. Recordings have none.
 - **The camera sets itself.** A Windows restart resets it, so every start puts my values back, with a daylight White Balance from 09:00 to 17:00.
 - **Windows place themselves.** Chrome, Edge, Terminal, File Explorer and Photos go to 0,0 at full size, OBS takes the strip on the right.
 - **Scenes follow my focus** between browser, terminal and files, but never leave Privacy, Starting or Ending on their own.
@@ -135,7 +136,7 @@ The preview stays on top, so I always see what is going out.
 | 2560x1440 at 60 fps | Text is captured 1:1 | Your monitor is smaller, or your PC or upload can't keep up |
 | Recording in HEVC 4:4:4 (CQP 20) | Coloured text stays crisp in the file | Your editor can't open it, or your GPU can't encode it |
 | Streaming in HEVC at 24000 kbps | A screen full of small text needs the bits | Your upload can't hold well above 24 Mbps |
-| 60 s stream delay | Time to drop a secret before viewers get it | You want to chat live |
+| 30 s stream delay | Time to drop a secret before viewers get it | You want to chat live |
 | Window capture with **Client Area** off | With it on, mine was 2 px narrow and the stretch blurred text | Your own test recording looks better with it on |
 | MKV, remuxed to MP4 | MKV survives a crash, MP4 is more widely supported | Disk space matters: you get two copies |
 
@@ -173,7 +174,7 @@ Desktop sound isn't captured, so anything played in a browser is silent for view
 |---|---|
 | `obs/` | Profiles, scenes, scripts and `global.ini`, laid out like `%APPDATA%\obs-studio` |
 | `overlays/` | The pages and pictures the scenes show, all 2560x1440 |
-| `overlays.py` | Copies them to `D:\Videos\Overlays` with today's title; `--background` redraws the background |
+| `overlays.py` | Copies them to `D:\Videos\Overlays` with today's title; `--stream` adds the viewers' badges (`overlays/badges.js`), `--background` redraws the background |
 | `recording.sh`, `streaming.sh` | Start OBS |
 | `broadcast.py`, `open_broadcast.ps1` | Save broadcast settings and pre-fill the dialog |
 | `organize.ps1` | After OBS closes, moves that session's recordings into their own folder |

@@ -1,9 +1,11 @@
 <!doctype html>
 <!-- The frame and name tag around the small camera (426.667px square at 2080, 938.667).
+     When streaming, badges.js puts badges where the name is.
      OBS moves the two together to the safe area line; see camera_corner.lua.
      Browser Source 2560x1440 at 0,0, above the camera and the window capture. -->
 <html lang="en"><head><meta charset="utf-8"><title>Mostly Shipping - Corner camera</title>
 <link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="badges.css">
 <style>
 svg { position: absolute; left: 2064px; top: 922.667px; overflow: visible; }
 .orbit { animation: orbit 16s linear infinite; }
@@ -12,6 +14,9 @@ svg { position: absolute; left: 2064px; top: 922.667px; overflow: visible; }
     align-items: center; justify-content: center; gap: 16px; background: var(--ink); border-radius: 8px;
     border: 2px solid rgba(228, 172, 92, .45); font-size: 32px; font-weight: 800; letter-spacing: 2px; }
 .tag .mono { color: var(--amber); font-weight: 400; }
+/* With badges instead of the name. */
+.tag.bare { background: none; border: 0; gap: 12px; }
+.tag .badge span { padding: 0 12px; }
 </style></head><body>
 <svg width="459" height="459" viewBox="0 0 459 459" fill="none">
   <path d="M6 6H453V453H6Z M16 16V442.667H442.667V16Z" fill="#191a18" fill-rule="evenodd"/>
@@ -20,4 +25,5 @@ svg { position: absolute; left: 2064px; top: 922.667px; overflow: visible; }
   <path d="M11 45V11H45 M414 447.667H447.667V414" stroke="#e4ac5c" stroke-width="4"/>
 </svg>
 <div class="tag"><span class="mono">&gt;_</span>MOSTLY SHIPPING</div>
+<script src="stream-info.js"></script><script src="badges.js"></script>
 </body></html>

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Copy the overlay pages to the folder OBS reads them from, with today's topic in them.
+With --stream they also get the badges for viewers, with the streaming profile's delay.
 
 Usage (from WSL; launch.sh runs it):
-    python3 overlays.py [SETTINGS]     # a folder or JSON file from broadcast.py
+    python3 overlays.py [--stream] [SETTINGS]   # a folder or JSON file from broadcast.py
     python3 overlays.py --background   # redraw background.png from background.html
     OVERLAYS_DIR=/some/folder python3 overlays.py
 """
@@ -17,6 +18,7 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parent / "overlays"
 TARGET = Path(os.environ.get("OVERLAYS_DIR", "/mnt/d/Videos/Overlays"))
+LIVE = Path(os.environ.get("OBS_CONFIG", "/mnt/c/Users/T-800/AppData/Roaming/obs-studio"))
 NO_TOPIC = "Live (vibe-)coding and experiments"
 EDGE = "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 
@@ -34,6 +36,24 @@ def topic(settings):
         return json.loads(path.read_text(encoding="utf-8-sig"))["title"]
     except (OSError, ValueError, KeyError):
         sys.exit(f"No broadcast title in {path}")
+
+
+def stream_delay():
+    """Seconds viewers are behind, from the streaming profile. Read by hand: the file holds
+    the YouTube login, so no parser's error message may quote it."""
+    ini = LIVE / "basic/profiles/YouTube_Streaming/basic.ini"
+    values, section = {}, ""
+    try:
+        for line in ini.read_text(encoding="utf-8-sig").splitlines():
+            if line.startswith("["):
+                section = line
+            elif section == "[Output]":
+                key, _, value = line.partition("=")
+                values[key] = value
+        return int(values.get("DelaySec", 20)) if values.get("DelayEnable") == "true" else 0
+    except (OSError, ValueError):
+        print("Could not read the stream delay: no delay badge.", file=sys.stderr)
+        return 0
 
 
 def windows_path(path):
@@ -68,11 +88,14 @@ def draw_background():
 def main():
     if sys.argv[1:] == ["--background"]:
         return draw_background()
-    title = topic(sys.argv[1] if len(sys.argv) > 1 else "")
+    arguments = [a for a in sys.argv[1:] if a != "--stream"]
+    info = {"title": topic(arguments[0] if arguments else "")}
+    if "--stream" in sys.argv:
+        info |= {"live": True, "delay": stream_delay()}
     shutil.copytree(SOURCE, TARGET, dirs_exist_ok=True)
     (TARGET / "stream-info.js").write_text(
-        f"window.STREAM = {{ title: {json.dumps(title)} }};\n", encoding="utf-8")
-    print(f"Overlays ready: {title}")
+        f"window.STREAM = {json.dumps(info)};\n", encoding="utf-8")
+    print(f"Overlays ready: {info['title']}")
 
 
 if __name__ == "__main__":

@@ -51,8 +51,11 @@ if changed:
     path.write_bytes(json.dumps(data, ensure_ascii=False, indent=4).encode())
 PY
 
-# The overlay pages, with today's topic. A failure here should not stop OBS from starting.
-python3 -I "$here/overlays.py" "$settings" || echo "The overlay pages were not updated." >&2
+# The overlay pages, with today's topic and, for a stream, the badges for viewers. A failure
+# here should not stop OBS from starting.
+stream=
+[[ $profile != 'YouTube Streaming' ]] || stream=--stream
+python3 -I "$here/overlays.py" ${stream:+"$stream"} "$settings" || echo "The overlay pages were not updated." >&2
 
 # The browser the Browser scene shows. Opened before OBS, so it is there to be placed.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$here/open_chrome.ps1")" ||

@@ -1,0 +1,7 @@
+/* The badges viewers see, shaped like README shields. Used by the pages and the corner tag. */
+.badges { display: flex; gap: 20px; margin-top: 44px; }
+.badge { display: inline-flex; height: 52px; overflow: hidden; border-radius: 8px; white-space: nowrap;
+    font: 400 30px/52px Verdana, 'DejaVu Sans', sans-serif; letter-spacing: 0; }
+.badge span { padding: 0 16px; }
+.badge span:first-child { background: #34352f; color: #f8edd5; }
+.badge span:last-child { background: #e4ac5c; color: #191a18; }
