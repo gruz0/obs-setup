@@ -9,6 +9,8 @@
 # A line "@frame|red" or "@frame|amber" colours the panel's edge.
 # A line "@count|end|muted|beeps" is the Starting page's clock: when it runs out, as a
 # GetTickCount value. Its last ten seconds show large in the middle of the screen.
+# A line "@fact|code, talk or page|camera on top (0 or 1)|words" shows the fun fact where
+# viewers see it (overlays/fact.html), for me to read.
 # It closes with OBS.
 # CentreX and Top: centred on the 2560 wide terminal and browser, below the
 # browser's tabs and address bar.
@@ -250,6 +252,82 @@ public class StartCountdown : Form {
     }
 }
 
+// The fun fact as viewers have it: the same place and look as overlays/fact.html, so a
+// change to one belongs in the other. Scenes do not capture it, and clicks pass through.
+public class FactCard : Form {
+    const int Side = 34, Above = 26, Below = 30, Shield = 52, Under = 18, Line = 57;
+    readonly Font words = new Font("Segoe UI Semibold", 44, GraphicsUnit.Pixel);
+    readonly Font shield = new Font("Verdana", 30, GraphicsUnit.Pixel);
+    string shown = "";
+    string[] lines = new string[0];
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int tall, uint flags);
+
+    public FactCard() {
+        FormBorderStyle = FormBorderStyle.None;
+        StartPosition = FormStartPosition.Manual;
+        ShowInTaskbar = false;
+        DoubleBuffered = true;
+        BackColor = Color.FromArgb(25, 26, 24);
+    }
+    static int Wide(string text, Font font) {
+        return TextRenderer.MeasureText(text, font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;
+    }
+    public void Set(string place, bool cameraOnTop, string text) {
+        string next = place + cameraOnTop + text;
+        if (next == shown && Visible) return;
+        shown = next;
+        int widest = (place == "talk" ? 1018 : place == "page" ? 700 : 760) - 2 * Side;
+        System.Collections.Generic.List<string> wrapped = new System.Collections.Generic.List<string>();
+        string line = "";
+        foreach (string word in text.Split(' ')) {
+            string longer = line == "" ? word : line + " " + word;
+            if (line != "" && Wide(longer, words) > widest) { wrapped.Add(line); line = word; }
+            else line = longer;
+        }
+        wrapped.Add(line);
+        lines = wrapped.ToArray();
+        int inner = Wide("fun fact", shield) + Wide("about me", shield) + 64;
+        foreach (string l in lines) inner = Math.Max(inner, Wide(l, words));
+        int w = inner + 2 * Side, tall = Above + Shield + Under + lines.Length * Line + Below;
+        int x = place == "talk" ? 152 : place == "page" ? 2432 - w : 2000 - w;
+        int y = place == "talk" ? 1237 - tall : place == "page" ? 300 : cameraOnTop ? 57 : 893;
+        Bounds = new Rectangle(x, y, w, tall);
+        Invalidate();
+        if (!Visible) Show();
+    }
+    public void Restore() { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x53); }
+    protected override bool ShowWithoutActivation { get { return true; } }
+    protected override CreateParams CreateParams {
+        get {
+            CreateParams p = base.CreateParams;
+            // topmost, click-through, tool window, layered, no activation
+            p.ExStyle |= 0x8 | 0x20 | 0x80 | 0x80000 | 0x08000000;
+            return p;
+        }
+    }
+    protected override void OnHandleCreated(EventArgs e) {
+        base.OnHandleCreated(e);
+        Opacity = 0.98;   // a layered window shows nothing until its opacity is set
+    }
+    protected override void OnPaint(PaintEventArgs e) {
+        Color cream = Color.FromArgb(248, 237, 213), ink = Color.FromArgb(25, 26, 24);
+        using (Pen edge = new Pen(Color.FromArgb(74, 74, 64), 2)) e.Graphics.DrawRectangle(edge, 1, 1, Width - 2, Height - 2);
+        TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+        int x = Side;
+        foreach (string label in new string[] { "fun fact", "about me" }) {
+            bool first = label == "fun fact";
+            Rectangle box = new Rectangle(x, Above, Wide(label, shield) + 32, Shield);
+            using (Brush brush = new SolidBrush(first ? Color.FromArgb(52, 53, 47) : Color.FromArgb(228, 172, 92)))
+                e.Graphics.FillRectangle(brush, box);
+            TextRenderer.DrawText(e.Graphics, label, shield, box, first ? cream : ink,
+                flags | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            x = box.Right;
+        }
+        for (int i = 0; i < lines.Length; i++)
+            TextRenderer.DrawText(e.Graphics, lines[i], words, new Point(Side, Above + Shield + Under + i * Line), cream, flags);
+    }
+}
+
 // Stays on top, lets clicks through and never takes the keyboard focus.
 public class BadgeRow : Form {
     const int Bars = 10, BarWide = 4, BarGap = 2, MeterWide = Bars * (BarWide + BarGap) - BarGap;
@@ -481,6 +559,8 @@ $countdown = New-Object StartCountdown $CentreX, 720
 $countdown.Text = "OBS start countdown"
 $outline = New-Object CameraOutline
 $outline.Text = "OBS camera outline"
+$fact = New-Object FactCard
+$fact.Text = "OBS fun fact"
 $script:shown = ""
 $script:ticks = 0
 $script:cause = ""
@@ -504,6 +584,7 @@ $timer.add_Tick({
         }
         $script:cause = $cause
         if ($outline.Visible) { $outline.Restore() }
+        if ($fact.Visible) { $fact.Restore() }
     }
 
     $count = @($lines | Where-Object { $_ -like "@count|*" })
@@ -520,6 +601,14 @@ $timer.add_Tick({
         $outline.Place($part[1], $part[2], $part[3], $part[4])
     } elseif ($outline.Visible) {
         $outline.Hide()
+    }
+
+    $line = @($lines | Where-Object { $_ -like "@fact|*" })
+    if ($line.Count) {
+        $part = $line[0].Split("|", 4)
+        $fact.Set($part[1], $part[2] -eq "1", $part[3])
+    } elseif ($fact.Visible) {
+        $fact.Hide()
     }
 
     $row.SetHold($lines -contains "@keys|hold")

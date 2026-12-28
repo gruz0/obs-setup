@@ -20,6 +20,7 @@ local KEYS = {                               -- keep in step with the shortcuts 
     0x4D,                                    -- M: mute the microphone
     0x46,                                    -- F: fit the focused window
     0x42,                                    -- B: mark this moment
+    0x4A,                                    -- J: show a fun fact
     0x25, 0x27,                              -- Left, Right: previous and next track
     0x28,                                    -- Down: pause or resume the music
     0x26,                                    -- Up: move the small camera

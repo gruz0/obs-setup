@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- The fun fact card, above everything on every scene. obs/scripts/fun_facts.lua sends it
+     the words. Browser Source 2560x1440 at 0,0. -->
+<html lang="en"><head><meta charset="utf-8"><title>Mostly Shipping - Fun fact</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="badges.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 2560px; height: 1440px; overflow: hidden; background: transparent; }
+.card { position: absolute; width: max-content; padding: 26px 34px 30px; background: #191a18; color: #f8edd5;
+    border: 2px solid #4a4a40; border-radius: 12px; font-family: 'Inter', sans-serif;
+    opacity: 0; transform: translateY(24px); transition: opacity .4s, transform .4s; }
+.card.shown { opacity: 1; transform: none; }
+.head { margin-bottom: 18px; }
+.text { font-size: 44px; font-weight: 600; line-height: 1.3; text-wrap: balance; overflow-wrap: break-word; }
+/* Where there is room on each kind of scene. */
+.code { right: 560px; top: 893px; max-width: 760px; }     /* left of the small camera */
+.code.top { top: 57px; }                                   /* and with it in the top corner */
+.talk { left: 152px; bottom: 203px; max-width: 1018px; }  /* over the foot of the big camera */
+.page { right: 128px; top: 300px; max-width: 700px; }     /* above the cat */
+</style></head><body>
+<div class="card code" id="card"><div class="head"><span class="badge"><span>fun fact</span><span>about me</span></span></div><div class="text" id="text"></div></div>
+<script>
+const card = document.getElementById('card');
+let hide, cameraOnTop = false;
+function place(scene) {
+    const where = /Talk|Ending/.test(scene) ? 'talk' : /Privacy|Starting/.test(scene) ? 'page' : 'code';
+    card.classList.remove('code', 'talk', 'page');
+    card.classList.add(where);
+    card.classList.toggle('top', cameraOnTop);
+}
+// An empty text takes the card away.
+window.addEventListener('funFact', event => {
+    const { text, scene, seconds, top } = event.detail;
+    cameraOnTop = top;
+    clearTimeout(hide);
+    if (!text) return card.classList.remove('shown');
+    document.getElementById('text').textContent = text;
+    place(shownOn = scene);
+    card.classList.add('shown');
+    hide = setTimeout(() => card.classList.remove('shown'), seconds * 1000);
+});
+let shownOn = '';
+window.addEventListener('obsSceneChanged', event => place(shownOn = event.detail.name));
+// Ctrl+Alt+Up while the card is up.
+window.addEventListener('funFactMove', event => { cameraOnTop = event.detail.top; place(shownOn); });
+</script>
+</body></html>

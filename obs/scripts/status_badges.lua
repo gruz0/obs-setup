@@ -20,6 +20,7 @@ local MIC = "Microphone"
 local MUSIC = "Music"
 local state_file, token, last
 local show_keys = true
+local show_fact = true
 local show_outline = true
 local hold_keys = true       -- the shortcuts only while Ctrl+Alt is held
 local break_since = nil      -- when the Privacy scene came on
@@ -191,6 +192,21 @@ local function music_badge()
     return on and "green|MUSIC ON" or "grey|MUSIC OFF"
 end
 
+-- The fun fact key, with how many facts fun_facts.lua has left.
+local function fact_key()
+    local source = obs.obs_get_source_by_name("Fun Fact")
+    if source == nil then return nil end
+    local private = obs.obs_source_get_private_settings(source)
+    local label = "+dim|J Fact"
+    if obs.obs_data_has_user_value(private, "left") then
+        local left = obs.obs_data_get_int(private, "left")
+        label = (left == 0 and "+amber" or "+dim") .. "|J Fact " .. left
+    end
+    obs.obs_data_release(private)
+    obs.obs_source_release(source)
+    return label
+end
+
 local function has_small_camera(current)
     return current == "03 - Browser" or current == "04 - Terminal" or current == "05 - Files"
 end
@@ -214,6 +230,31 @@ local function camera_line(current)
     end
     obs.obs_source_release(source)
     return line
+end
+
+-- The fun fact on screen where viewers see it (fun_facts.lua), so I can read it: which of
+-- fact.html's three places, and whether the camera is in the top corner.
+local function fact_line(current)
+    if not show_fact then return nil end
+    local file = io.open(os.getenv("TEMP") .. "\\obs_fun_fact.txt", "r")
+    if not file then return nil end
+    local ends, text = tonumber(file:read("*l")), file:read("*l")
+    file:close()
+    if not (current and ends and text and text ~= "" and now() < ends) then return nil end
+    local place = (current:find("Talk") or current:find("Ending")) and "talk"
+        or (current:find("Privacy") or current:find("Starting")) and "page" or "code"
+    local top = false
+    local source = obs.obs_get_source_by_name("Shared Camera Group")
+    if source ~= nil then
+        local item = obs.obs_scene_find_source(obs.obs_scene_from_source(source), "Camera Group")
+        if item ~= nil then
+            local position = obs.vec2()
+            obs.obs_sceneitem_get_pos(item, position)
+            top = position.y < -457   -- halfway between camera_corner.lua's two places
+        end
+        obs.obs_source_release(source)
+    end
+    return string.format("@fact|%s|%d|%s", place, top and 1 or 0, text)
 end
 
 -- On Privacy, how long the break has been.
@@ -295,6 +336,8 @@ local function key_row(current, streaming_setup)
     end
     row[#row + 1] = "+dim|M Mic"
     row[#row + 1] = "+dim|B Mark"
+    local fact = fact_key()
+    if fact then row[#row + 1] = fact end
     if has_small_camera(current) then row[#row + 1] = "+dim|↑ Move cam" end
     row[#row + 1] = "+dim|← → Track"
     row[#row + 1] = "+dim|↓ Music"
@@ -323,6 +366,7 @@ function badge_lines()
     local current = current_scene()
     add(mic_line(current))
     add(camera_line(current))
+    add(fact_line(current))
     local keys, lit = {}, false
     if show_keys then keys, lit = key_row(current, streaming_setup) end
     -- The lit shortcut names the scene; without one, or with the shortcuts put away,
@@ -381,6 +425,7 @@ end
 function script_defaults(settings)
     obs.obs_data_set_default_bool(settings, "show_keys", true)
     obs.obs_data_set_default_bool(settings, "show_outline", true)
+    obs.obs_data_set_default_bool(settings, "show_fact", true)
     obs.obs_data_set_default_bool(settings, "hold_keys", true)
     obs.obs_data_set_default_bool(settings, "show_countdown", true)
     obs.obs_data_set_default_bool(settings, "countdown_beeps", true)
@@ -394,6 +439,7 @@ function script_properties()
     obs.obs_properties_add_bool(properties, "show_countdown", "Count down on screen at the end of Starting")
     obs.obs_properties_add_bool(properties, "countdown_beeps", "Beep at 10, 3, 2 and 1")
     obs.obs_properties_add_bool(properties, "show_outline", "Outline on screen where the camera covers the window")
+    obs.obs_properties_add_bool(properties, "show_fact", "Show the fun fact on screen too, where viewers see it")
     obs.obs_properties_add_int_slider(properties, "talking_level", "Talking level (dB)", -35, -5, 1)
     return properties
 end
@@ -407,6 +453,7 @@ end
 function script_update(settings)
     show_keys = obs.obs_data_get_bool(settings, "show_keys")
     show_outline = obs.obs_data_get_bool(settings, "show_outline")
+    show_fact = obs.obs_data_get_bool(settings, "show_fact")
     hold_keys = obs.obs_data_get_bool(settings, "hold_keys")
     show_countdown = obs.obs_data_get_bool(settings, "show_countdown")
     countdown_beeps = obs.obs_data_get_bool(settings, "countdown_beeps")

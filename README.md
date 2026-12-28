@@ -83,6 +83,7 @@ stream-tmux() {
 - **Scenes follow my focus** between browser, terminal and files, but never leave Privacy, Starting or Ending on their own.
 - **Music comes from OBS**, not a browser: shuffled [StreamBeats](https://streambeats.com) synthwave on every scene. It pauses once both recording and stream have stopped, and the next one starts it again.
 - **Good moments are one key away.** Ctrl+Alt+B notes where you are in the video, 30 seconds back since you press late, in a `.markers.txt` next to the recording. The panel confirms it.
+- **A fun fact on demand.** Ctrl+Alt+J shows one for 10 to 25 seconds, longer for longer ones, picked from `D:\Videos\fun-facts.md`, a list such as `- [ ] I once ...`. A fact that went out on a stream or recording is ticked and skipped until you untick it. You get the same card on your own screen, where viewers see it, so you can read it (turn it off in `status_badges.lua`). The panel shows how many are left. Tools > Scripts (`fun_facts.lua`) sets the file, the shortest time on screen and, if you like, one every few minutes.
 - **The camera gets out of the way.** Ctrl+Alt+Up moves the small camera to the top right when it covers something, and back.
 - **I see what the camera hides.** A dashed outline on my screen shows where viewers see the camera. It is not in the video, and clicks pass through it.
 - **Shortcuts stay in OBS.** Ctrl+Alt+M doesn't also type into the terminal.
@@ -122,6 +123,7 @@ The preview stays on top, so I always see what is going out.
 | Ctrl+Alt+M | Mute or unmute |
 | Ctrl+Alt+F | Refit the focused window |
 | Ctrl+Alt+B | Mark this moment, for chapters and Shorts |
+| Ctrl+Alt+J | Show viewers a fun fact; again to take it away |
 | Ctrl+Alt+Left / Right | Previous or next music track |
 | Ctrl+Alt+Down | Pause or resume the music |
 | Ctrl+Alt+End | **Panic:** stop the stream and drop the delayed part viewers haven't seen (streaming profile) |
@@ -246,9 +248,10 @@ That makes a dated folder in `D:\Videos\StreamSettings`. Start with it and OBS o
 |---|---|
 | `fit_stream_window.lua` | Sizes Chrome, Edge, Terminal, File Explorer and Photos when OBS starts, and Explorer and Photos whenever you focus them (Edge 1 px narrower, or Chrome stops drawing underneath it and the stream freezes), then puts OBS to their right and keeps it on screen, as the delay countdown would widen it |
 | `scene_switcher.lua` | Follows the focused window. Keep OBS's built-in Automatic Scene Switcher stopped: it would switch away from Privacy, Starting and Ending |
-| `claim_hotkeys.lua` | Claims Ctrl+Alt 0-7, number pad, M, F, B, End and the four arrows, plus F8 and F9, while OBS is open. If you change shortcuts in OBS, change its list too |
+| `claim_hotkeys.lua` | Claims Ctrl+Alt 0-7, number pad, M, F, B, J, End and the four arrows, plus F8 and F9, while OBS is open. If you change shortcuts in OBS, change its list too |
 | `music_pause.lua` | Pauses the music once both recording and stream have stopped |
 | `camera_corner.lua` | Moves the small camera between the bottom and top right corners |
+| `fun_facts.lua` | Picks an unticked fact, sends it to the `Fun Fact` browser source (`overlays/fact.html`) on top of every scene, and ticks it |
 | `status_badges.lua` and `.ps1` | Draw the badges: setup, mic, camera, recording time, stream state, dropped frames, and, while Ctrl+Alt is held, the scene shortcuts with the current one lit, plus the panic key in the streaming setup. The panel reads the mic level from Windows, before OBS's filters; set what counts as talking under Tools > Scripts. With a delay they count down until viewers see the start and the end. On Browser, Terminal and Files they also outline where the camera covers the window, and on Starting they count down the last ten seconds; untick either under Tools > Scripts. The countdown's length is set twice: in `starting.html` and in `status_badges.lua` |
 
 ## Saving changes back
