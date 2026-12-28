@@ -12,9 +12,9 @@
 # A line "@fact|code, talk or page|camera on top (0 or 1)|fact or open|words" shows that card
 # where viewers see it (overlays/fact.html), for me to read.
 # It closes with OBS.
-# CentreX and Top: centred on the 2560 wide terminal and browser, below the
-# browser's tabs and address bar.
-param([int]$ObsPid, [string]$StateFile, [string]$Token, [int]$CentreX = 1280, [int]$Top = 100)
+# CentreX and Top: centred on the 2560 wide terminal and browser, below the browser's
+# address bar and a page's title: in Say42, the gap between the title and the first card.
+param([int]$ObsPid, [string]$StateFile, [string]$Token, [int]$CentreX = 1280, [int]$Top = 155)
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing @'
