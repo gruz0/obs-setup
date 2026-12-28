@@ -2,7 +2,7 @@
 """Render a 1280x720 stream thumbnail with Edge, from WSL.
 
 Usage: make_thumbnail.py "Headline" [--kicker "LIVE BUILD"]
-Writes D:\\Videos\\Thumbnails\\<date>-<headline>.png and prints its path.
+Writes D:\\Streams\\Thumbnails\\<date>-<headline>.png and prints its path.
 """
 import argparse
 import datetime
@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EDGE = os.environ.get("EDGE", "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
-OUT_DIR = Path(os.environ.get("THUMBNAIL_DIR", "/mnt/d/Videos/Thumbnails"))
+OUT_DIR = Path(os.environ.get("THUMBNAIL_DIR", "/mnt/d/Streams/Thumbnails"))
 MAX_BYTES = 2 * 1024 * 1024  # OBS refuses larger thumbnails
 
 

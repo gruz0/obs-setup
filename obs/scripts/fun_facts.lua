@@ -14,7 +14,7 @@ uint32_t GetTickCount(void);
 ]]
 
 local SOURCE = "Fun Fact"
-local path, shortest, every = "D:/Videos/fun-facts.md", 10, 0
+local path, shortest, every = "D:/Streams/fun-facts.md", 10, 0
 local LONGEST = 25
 local open_every = 15
 local open_at, turn = 0, 0
@@ -219,7 +219,7 @@ function script_description()
 end
 
 function script_defaults(settings)
-    obs.obs_data_set_default_string(settings, "path", "D:/Videos/fun-facts.md")
+    obs.obs_data_set_default_string(settings, "path", "D:/Streams/fun-facts.md")
     obs.obs_data_set_default_int(settings, "shortest", 10)
     obs.obs_data_set_default_int(settings, "every", 0)
     obs.obs_data_set_default_int(settings, "open_every", 15)

@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 LIVE = Path(os.environ.get("OBS_CONFIG", "/mnt/c/Users/T-800/AppData/Roaming/obs-studio"))
-STORE = Path(os.environ.get("STREAM_SETTINGS_DIR", "/mnt/d/Videos/StreamSettings"))
+STORE = Path(os.environ.get("STREAM_SETTINGS_DIR", "/mnt/d/Streams/Broadcasts"))
 PROFILE = "YouTube_Streaming"
 MAX_THUMBNAIL = 2 * 1024 * 1024  # OBS refuses larger ones
 

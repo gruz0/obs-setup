@@ -124,7 +124,7 @@ def main():
         for value in strings(json.loads(text)):
             path = value.replace("\\", "/")
             # The overlay pages come from overlays/ in this repo, and the music is not ours to publish.
-            ours = not any(part in path for part in ("/obs-studio/", "/Videos/Overlays/", "/Videos/Music/"))
+            ours = not any(part in path for part in ("/obs-studio/", "/Streams/Overlays/", "/Streams/Music/"))
             if re.match(r"^[A-Za-z]:/", path) and ours:
                 assets[asset_target(value)] = wsl_path(value)
 

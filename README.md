@@ -83,7 +83,7 @@ stream-tmux() {
 - **Scenes follow my focus** between browser, terminal and files, but never leave Privacy, Starting or Ending on their own.
 - **Music comes from OBS**, not a browser: shuffled [StreamBeats](https://streambeats.com) synthwave on every scene. It pauses once both recording and stream have stopped, and the next one starts it again.
 - **Good moments are one key away.** Ctrl+Alt+B notes where you are in the video, 30 seconds back since you press late, in a `.markers.txt` next to the recording. The panel confirms it.
-- **A fun fact on demand.** Ctrl+Alt+J shows one for 10 to 25 seconds, longer for longer ones, picked from `D:\Videos\fun-facts.md`, a list such as `- [ ] I once ...`. A fact that went out on a stream or recording is ticked and skipped until you untick it. You get the same card on your own screen, where viewers see it, so you can read it (turn it off in `status_badges.lua`). The panel shows how many are left. Tools > Scripts (`fun_facts.lua`) sets the file, the shortest time on screen and, if you like, one every few minutes.
+- **A fun fact on demand.** Ctrl+Alt+J shows one for 10 to 25 seconds, longer for longer ones, picked from `D:\Streams\fun-facts.md`, a list such as `- [ ] I once ...`. A fact that went out on a stream or recording is ticked and skipped until you untick it. You get the same card on your own screen, where viewers see it, so you can read it (turn it off in `status_badges.lua`). The panel shows how many are left. Tools > Scripts (`fun_facts.lua`) sets the file, the shortest time on screen and, if you like, one every few minutes.
 - **What I'm open to, on repeat.** Lines under an `## Open to` heading in the same file take turns every 15 minutes while streaming or recording, under an "open to / founding roles" label, and are never ticked. `fun_facts.lua` sets how often.
 - **The camera gets out of the way.** Ctrl+Alt+Up moves the small camera to the top right when it covers something, and back.
 - **I see what the camera hides.** A dashed outline on my screen shows where viewers see the camera. It is not in the video, and clicks pass through it.
@@ -161,7 +161,7 @@ RNNoise made my voice sound like I was in a barrel with the balcony door open, a
 
 ### Music
 
-A VLC Video Source plays [StreamBeats](https://streambeats.com/genre/synthwave/) synthwave from `D:\Videos\Music`, shuffled and looping, at -18 dB. A Compressor on it listens to the mic (sidechain: ratio 1.5, threshold -40 dB, attack 50 ms, release 1000 ms) and lowers it about 10 dB while I talk; with the mic muted it stays up. It is set to Monitor and Output, so I hear it too: wear headphones, or the mic picks it up. It needs 64-bit VLC. It sits in the `Shared Microphone` scene, so every scene with the mic has it, and on its own in Privacy, so a break is not silent. Muting the mic leaves the music playing, at full level.
+A VLC Video Source plays [StreamBeats](https://streambeats.com/genre/synthwave/) synthwave from `D:\Streams\Music`, shuffled and looping, at -18 dB. A Compressor on it listens to the mic (sidechain: ratio 1.5, threshold -40 dB, attack 50 ms, release 1000 ms) and lowers it about 10 dB while I talk; with the mic muted it stays up. It is set to Monitor and Output, so I hear it too: wear headphones, or the mic picks it up. It needs 64-bit VLC. It sits in the `Shared Microphone` scene, so every scene with the mic has it, and on its own in Privacy, so a break is not silent. Muting the mic leaves the music playing, at full level.
 
 `music_pause.lua` pauses it when both recording and stream have stopped, and resumes it when either starts. Music I pause myself stays paused.
 
@@ -177,7 +177,7 @@ Desktop sound isn't captured, so anything played in a browser is silent for view
 |---|---|
 | `obs/` | Profiles, scenes, scripts and `global.ini`, laid out like `%APPDATA%\obs-studio` |
 | `overlays/` | The pages and pictures the scenes show, all 2560x1440 |
-| `overlays.py` | Copies them to `D:\Videos\Overlays` with today's title; `--stream` adds the viewers' badges (`overlays/badges.js`), `--background` redraws the background |
+| `overlays.py` | Copies them to `D:\Streams\Overlays` with today's title; `--stream` adds the viewers' badges (`overlays/badges.js`), `--background` redraws the background |
 | `recording.sh`, `streaming.sh` | Start OBS |
 | `broadcast.py`, `open_broadcast.ps1` | Save broadcast settings and pre-fill the dialog |
 | `organize.ps1` | After OBS closes, moves that session's recordings into their own folder |
@@ -189,7 +189,7 @@ Desktop sound isn't captured, so anything played in a browser is silent for view
 
 1. Close OBS and **back up your own `%APPDATA%\obs-studio`**. The next step replaces your files, including saved logins.
 2. Copy the contents of `obs/` into `%APPDATA%\obs-studio`.
-3. Run `python3 overlays.py`. The scenes expect the pages in `D:\Videos\Overlays`.
+3. Run `python3 overlays.py`. The scenes expect the pages in `D:\Streams\Overlays`.
 4. Open OBS and connect your own YouTube account.
 
 ### Change these first
@@ -197,11 +197,11 @@ Desktop sound isn't captured, so anything played in a browser is silent for view
 They are mine and won't work for you as they are:
 
 - **Script paths** point into `C:/Users/T-800/`. Add the scripts again under Tools > Scripts.
-- **Overlay paths** point into `D:/Videos/Overlays/`. Without a `D:` drive, set `OVERLAYS_DIR` and pick the files again in their sources.
-- **Music:** download your own into `D:\Videos\Music`, one folder per album, and list the folders in the `Music` source.
+- **Overlay paths** point into `D:/Streams/Overlays/`. Without a `D:` drive, set `OVERLAYS_DIR` and pick the files again in their sources.
+- **Music:** download your own into `D:\Streams\Music`, one folder per album, and list the folders in the `Music` source.
 - **Talking level:** -20 dB suits my mic, which hisses at about -29. Watch the meter and move it under Tools > Scripts (`status_badges.lua`).
 - **Camera and microphone:** select your own devices. The camera values and name are in `set_camera.ps1`.
-- **Folders:** OBS is in `D:\Soft\obs-studio` (set `OBS_DIR`), recordings go to `D:\Videos\Streams` (Settings > Output), thumbnails to `D:\Videos\Thumbnails` (set `THUMBNAIL_DIR`), broadcast settings to `D:\Videos\StreamSettings` (set `STREAM_SETTINGS_DIR`).
+- **Folders:** OBS is in `D:\Soft\obs-studio` (set `OBS_DIR`), recordings go to `D:\Streams\Recordings` (Settings > Output), thumbnails to `D:\Streams\Thumbnails` (set `THUMBNAIL_DIR`), broadcast settings to `D:\Streams\Broadcasts` (set `STREAM_SETTINGS_DIR`).
 - **Screen size:** window size in the `fit_stream_window.lua` settings, badge position (`CentreX`, `Top`) in `status_badges.ps1`, and the camera outline (`CAMERA`) in `status_badges.lua`, which assumes 100% display scaling.
 - **Branding:** my name, links and artwork, in `overlays/` and `.claude/skills/stream-prep/`. The links are in `overlays/common.js`.
 
@@ -213,7 +213,7 @@ From WSL, with OBS closed:
 ./recording.sh                          # profile YouTube 1440p
 ./streaming.sh                          # profile YouTube Streaming (does not go live)
 ./streaming.sh '06 - Starting'        # optional: another starting scene
-./streaming.sh 'D:\Videos\StreamSettings\<folder>'   # optional: saved broadcast settings
+./streaming.sh 'D:\Streams\Broadcasts\<folder>'   # optional: saved broadcast settings
 ```
 
 `./streaming.sh` also opens the pre-stream checklist and YouTube Studio in Edge, which no scene captures.
@@ -234,11 +234,11 @@ Without Claude Code, write the settings yourself and save them with `python3 bro
   "description": "What I'm building today.",
   "privacy": "private",
   "category": "Science & Technology",
-  "thumbnail": "D:\\Videos\\Thumbnails\\my-stream.png"
+  "thumbnail": "D:\\Streams\\Thumbnails\\my-stream.png"
 }
 ```
 
-That makes a dated folder in `D:\Videos\StreamSettings`. Start with it and OBS opens **Manage Broadcast** already filled in. The script writes OBS's own "Remember these settings" values, then `open_broadcast.ps1` presses the button, and nothing else.
+That makes a dated folder in `D:\Streams\Broadcasts`. Start with it and OBS opens **Manage Broadcast** already filled in. The script writes OBS's own "Remember these settings" values, then `open_broadcast.ps1` presses the button, and nothing else.
 
 > [!IMPORTANT]
 > For a broadcast that starts now, OBS 30.1.2 forces auto-start on. **Create broadcast and start streaming** goes live once the delay has passed, with no preview step in YouTube Studio.

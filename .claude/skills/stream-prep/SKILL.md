@@ -34,7 +34,7 @@ python3 .claude/skills/stream-prep/make_thumbnail.py "Headline" --kicker "LIVE B
 ```
 
 Look at the image before showing it: the headline must be readable and clear of the cat.
-It is written to `D:\Videos\Thumbnails` and stays out of the repository.
+It is written to `D:\Streams\Thumbnails` and stays out of the repository.
 `default-thumbnail.jpg` is the fallback when there is no time for a new one.
 
 ## 4. Save the Manage Broadcast settings
@@ -47,7 +47,7 @@ Write a draft JSON file in the scratchpad and save it:
   "description": "...",
   "privacy": "private",
   "category": "Science & Technology",
-  "thumbnail": "D:\\Videos\\Thumbnails\\....png"
+  "thumbnail": "D:\\Streams\\Thumbnails\\....png"
 }
 ```
 
@@ -58,11 +58,11 @@ python3 broadcast.py save DRAFT.json
 `privacy` is `public` for a real stream, `private` or `unlisted` for a test. Optional fields:
 `made_for_kids` (false), `latency` (normal), `dvr` (true).
 
-It copies both into a dated folder under `D:\Videos\StreamSettings`. Give the user the command to
+It copies both into a dated folder under `D:\Streams\Broadcasts`. Give the user the command to
 run from WSL with OBS closed. Manage Broadcast then opens pre-filled:
 
 ```sh
-./streaming.sh 'D:\Videos\StreamSettings\<folder>'
+./streaming.sh 'D:\Streams\Broadcasts\<folder>'
 ```
 
 They check the fields and click **Create broadcast and start streaming**.
