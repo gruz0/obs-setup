@@ -1,5 +1,6 @@
 # Tidies up after OBS closes: that session's recordings move into a folder of their own,
-# named by date and stream title, with the thumbnail and settings copied beside them.
+# named by date and stream title, with the thumbnail, settings and announcement posts copied
+# beside them.
 # Nothing is deleted or overwritten. launch.sh starts it; it says what it did in
 # %TEMP%\obs_organize.log.
 #   -Settings   the folder or JSON file from broadcast.py, if the stream had one
@@ -78,6 +79,8 @@ try {
 
     if ($broadcast) {
         [IO.File]::Copy($json, (Join-Path $target 'broadcast.json'))
+        $posts = Join-Path (Split-Path -Parent $json) 'posts.md'
+        if (Test-Path -LiteralPath $posts) { [IO.File]::Copy($posts, (Join-Path $target 'posts.md')) }
         if ($broadcast.thumbnail) {
             $picture = $broadcast.thumbnail
             if (-not [IO.Path]::IsPathRooted($picture)) { $picture = Join-Path (Split-Path -Parent $json) $picture }

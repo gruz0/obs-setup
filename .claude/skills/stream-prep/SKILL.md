@@ -1,6 +1,6 @@
 ---
 name: stream-prep
-description: Prepare a YouTube live stream for Mostly Shipping - draft the title, description and thumbnail, give the Manage Broadcast settings and open the pre-stream checklist. Use when the user is going to stream or asks to prepare a stream.
+description: Prepare a YouTube live stream for Mostly Shipping - draft the title, description and thumbnail, give the Manage Broadcast settings, write the announcement posts and open the pre-stream checklist. Use when the user is going to stream or asks to prepare a stream.
 ---
 
 # Stream prep
@@ -75,14 +75,21 @@ time to check.
 The 30 s stream delay means chat replies reach viewers over half a minute late. It is also the
 safety net: "Stop Streaming (discard delay)" drops what has not been sent yet.
 
-## 5. Start OBS
+## 5. Write the announcement posts
+
+Write `posts.md` into the folder that `broadcast.py save` printed, next to `broadcast.json`,
+with a `## Threads` section (450 characters at most, leaving room for the link) and a
+`## LinkedIn` section. Put `{link}` where the stream's link goes: there is none until the
+broadcast is created. Plain text only, as the networks show Markdown as typed. If the Say42
+tools are available, read the voice with `get_brand_context` for the `alexkadyrov.com` brand.
+Show both posts and let the user edit them.
+
+The user schedules them in Say42 on stream, pasting from the file and adding the thumbnail, so
+viewers see the product at work. Save drafts in Say42 only if asked, and never schedule or
+publish without the user's explicit approval of the final text and time.
+
+## 6. Start OBS
 
 The pre-stream and after-stream checks are in `checklist.html`; do not repeat them here.
 Remind them of the command from step 4: `./streaming.sh` opens the checklist and YouTube
 Studio in Edge, which no OBS scene captures, so do not open them separately.
-
-## 6. Offer an announcement post
-
-Only if they want one, and only if the Say42 tools are available: call `list_destinations`
-and `get_brand_context`, then save a draft. Never schedule or publish without the user's
-explicit approval of the final text and time.

@@ -73,7 +73,7 @@ stream-tmux() {
 
 ## What the scripts do for me
 
-- **Recordings file themselves.** Close OBS and the session's videos move into a folder named by date and title, with the thumbnail, broadcast settings and chapter marks. Nothing is deleted.
+- **Recordings file themselves.** Close OBS and the session's videos move into a folder named by date and title, with the thumbnail, broadcast settings, announcement posts and chapter marks. Nothing is deleted.
 - **One command to start.** `./recording.sh` or `./streaming.sh`, each with its own profile.
 - **The broadcast form fills itself.** Title, description, thumbnail and the rest come from a saved folder.
 - **The title is on screen too.** The Talk and Starting pages show the title from that folder.
@@ -224,7 +224,7 @@ Before going live, set the broadcast's privacy and choose **Vertical stream off*
 
 ## Preparing a stream
 
-In [Claude Code](https://claude.com/claude-code), run `/stream-prep`. It drafts the title and description, makes a thumbnail, saves the broadcast settings and opens a pre-stream [checklist](.claude/skills/stream-prep/checklist.html) next to YouTube Studio.
+In [Claude Code](https://claude.com/claude-code), run `/stream-prep`. It drafts the title and description, makes a thumbnail, saves the broadcast settings, writes the Threads and LinkedIn announcements and opens a pre-stream [checklist](.claude/skills/stream-prep/checklist.html) next to YouTube Studio.
 
 Without Claude Code, write the settings yourself and save them with `python3 broadcast.py save draft.json`:
 
