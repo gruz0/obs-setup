@@ -232,13 +232,13 @@ local function camera_line(current)
     return line
 end
 
--- The fun fact on screen where viewers see it (fun_facts.lua), so I can read it: which of
+-- The fun fact or "open to" card on screen where viewers see it (fun_facts.lua), so I can read it: which of
 -- fact.html's three places, and whether the camera is in the top corner.
 local function fact_line(current)
     if not show_fact then return nil end
     local file = io.open(os.getenv("TEMP") .. "\\obs_fun_fact.txt", "r")
     if not file then return nil end
-    local ends, text = tonumber(file:read("*l")), file:read("*l")
+    local ends, kind, text = tonumber(file:read("*l")), file:read("*l"), file:read("*l")
     file:close()
     if not (current and ends and text and text ~= "" and now() < ends) then return nil end
     local place = (current:find("Talk") or current:find("Ending")) and "talk"
@@ -254,7 +254,7 @@ local function fact_line(current)
         end
         obs.obs_source_release(source)
     end
-    return string.format("@fact|%s|%d|%s", place, top and 1 or 0, text)
+    return string.format("@fact|%s|%d|%s|%s", place, top and 1 or 0, kind, text)
 end
 
 -- On Privacy, how long the break has been.

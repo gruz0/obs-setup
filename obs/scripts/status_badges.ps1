@@ -9,8 +9,8 @@
 # A line "@frame|red" or "@frame|amber" colours the panel's edge.
 # A line "@count|end|muted|beeps" is the Starting page's clock: when it runs out, as a
 # GetTickCount value. Its last ten seconds show large in the middle of the screen.
-# A line "@fact|code, talk or page|camera on top (0 or 1)|words" shows the fun fact where
-# viewers see it (overlays/fact.html), for me to read.
+# A line "@fact|code, talk or page|camera on top (0 or 1)|fact or open|words" shows that card
+# where viewers see it (overlays/fact.html), for me to read.
 # It closes with OBS.
 # CentreX and Top: centred on the 2560 wide terminal and browser, below the
 # browser's tabs and address bar.
@@ -260,6 +260,7 @@ public class FactCard : Form {
     readonly Font shield = new Font("Verdana", 30, GraphicsUnit.Pixel);
     string shown = "";
     string[] lines = new string[0];
+    string[] labels = new string[0];
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int tall, uint flags);
 
     public FactCard() {
@@ -272,8 +273,8 @@ public class FactCard : Form {
     static int Wide(string text, Font font) {
         return TextRenderer.MeasureText(text, font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;
     }
-    public void Set(string place, bool cameraOnTop, string text) {
-        string next = place + cameraOnTop + text;
+    public void Set(string place, bool cameraOnTop, string kind, string text) {
+        string next = place + cameraOnTop + kind + text;
         if (next == shown && Visible) return;
         shown = next;
         int widest = (place == "talk" ? 1018 : place == "page" ? 700 : 760) - 2 * Side;
@@ -286,7 +287,8 @@ public class FactCard : Form {
         }
         wrapped.Add(line);
         lines = wrapped.ToArray();
-        int inner = Wide("fun fact", shield) + Wide("about me", shield) + 64;
+        labels = kind == "open" ? new string[] { "open to", "founding roles" } : new string[] { "fun fact", "about me" };
+        int inner = Wide(labels[0], shield) + Wide(labels[1], shield) + 64;
         foreach (string l in lines) inner = Math.Max(inner, Wide(l, words));
         int w = inner + 2 * Side, tall = Above + Shield + Under + lines.Length * Line + Below;
         int x = place == "talk" ? 152 : place == "page" ? 2432 - w : 2000 - w;
@@ -314,8 +316,8 @@ public class FactCard : Form {
         using (Pen edge = new Pen(Color.FromArgb(74, 74, 64), 2)) e.Graphics.DrawRectangle(edge, 1, 1, Width - 2, Height - 2);
         TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
         int x = Side;
-        foreach (string label in new string[] { "fun fact", "about me" }) {
-            bool first = label == "fun fact";
+        foreach (string label in labels) {
+            bool first = label == labels[0];
             Rectangle box = new Rectangle(x, Above, Wide(label, shield) + 32, Shield);
             using (Brush brush = new SolidBrush(first ? Color.FromArgb(52, 53, 47) : Color.FromArgb(228, 172, 92)))
                 e.Graphics.FillRectangle(brush, box);
@@ -605,8 +607,8 @@ $timer.add_Tick({
 
     $line = @($lines | Where-Object { $_ -like "@fact|*" })
     if ($line.Count) {
-        $part = $line[0].Split("|", 4)
-        $fact.Set($part[1], $part[2] -eq "1", $part[3])
+        $part = $line[0].Split("|", 5)
+        $fact.Set($part[1], $part[2] -eq "1", $part[3], $part[4])
     } elseif ($fact.Visible) {
         $fact.Hide()
     }

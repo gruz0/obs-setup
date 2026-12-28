@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- The fun fact card, above everything on every scene. obs/scripts/fun_facts.lua sends it
-     the words. Browser Source 2560x1440 at 0,0. -->
+<!-- The card for a fun fact, or for what work I am open to, above everything on every scene.
+     obs/scripts/fun_facts.lua sends it the words. Browser Source 2560x1440 at 0,0. -->
 <html lang="en"><head><meta charset="utf-8"><title>Mostly Shipping - Fun fact</title>
 <link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="badges.css">
 <style>
@@ -18,9 +18,10 @@ html, body { width: 2560px; height: 1440px; overflow: hidden; background: transp
 .talk { left: 152px; bottom: 203px; max-width: 1018px; }  /* over the foot of the big camera */
 .page { right: 128px; top: 300px; max-width: 700px; }     /* above the cat */
 </style></head><body>
-<div class="card code" id="card"><div class="head"><span class="badge"><span>fun fact</span><span>about me</span></span></div><div class="text" id="text"></div></div>
+<div class="card code" id="card"><div class="head"><span class="badge"><span id="left">fun fact</span><span id="right">about me</span></span></div><div class="text" id="text"></div></div>
 <script>
 const card = document.getElementById('card');
+const LABELS = { fact: ['fun fact', 'about me'], open: ['open to', 'founding roles'] };
 let hide, cameraOnTop = false;
 function place(scene) {
     const where = /Talk|Ending/.test(scene) ? 'talk' : /Privacy|Starting/.test(scene) ? 'page' : 'code';
@@ -30,10 +31,11 @@ function place(scene) {
 }
 // An empty text takes the card away.
 window.addEventListener('funFact', event => {
-    const { text, scene, seconds, top } = event.detail;
+    const { kind, text, scene, seconds, top } = event.detail;
     cameraOnTop = top;
     clearTimeout(hide);
     if (!text) return card.classList.remove('shown');
+    [document.getElementById('left').textContent, document.getElementById('right').textContent] = LABELS[kind];
     document.getElementById('text').textContent = text;
     place(shownOn = scene);
     card.classList.add('shown');

@@ -84,6 +84,7 @@ stream-tmux() {
 - **Music comes from OBS**, not a browser: shuffled [StreamBeats](https://streambeats.com) synthwave on every scene. It pauses once both recording and stream have stopped, and the next one starts it again.
 - **Good moments are one key away.** Ctrl+Alt+B notes where you are in the video, 30 seconds back since you press late, in a `.markers.txt` next to the recording. The panel confirms it.
 - **A fun fact on demand.** Ctrl+Alt+J shows one for 10 to 25 seconds, longer for longer ones, picked from `D:\Videos\fun-facts.md`, a list such as `- [ ] I once ...`. A fact that went out on a stream or recording is ticked and skipped until you untick it. You get the same card on your own screen, where viewers see it, so you can read it (turn it off in `status_badges.lua`). The panel shows how many are left. Tools > Scripts (`fun_facts.lua`) sets the file, the shortest time on screen and, if you like, one every few minutes.
+- **What I'm open to, on repeat.** Lines under an `## Open to` heading in the same file take turns every 15 minutes while streaming or recording, under an "open to / founding roles" label, and are never ticked. `fun_facts.lua` sets how often.
 - **The camera gets out of the way.** Ctrl+Alt+Up moves the small camera to the top right when it covers something, and back.
 - **I see what the camera hides.** A dashed outline on my screen shows where viewers see the camera. It is not in the video, and clicks pass through it.
 - **Shortcuts stay in OBS.** Ctrl+Alt+M doesn't also type into the terminal.
