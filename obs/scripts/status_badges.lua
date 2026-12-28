@@ -180,21 +180,15 @@ function mark_moment(pressed)
     obs.script_log(obs.LOG_INFO, "marked " .. video_time(at))
 end
 
--- nil without a music source.
-local function music_paused()
+-- Off when paused, stopped or muted in the mixer. nil without a music source.
+local function music_badge()
     local source = obs.obs_get_source_by_name(MUSIC)
     if source == nil then return nil end
-    local paused = obs.obs_source_media_get_state(source) == obs.OBS_MEDIA_STATE_PAUSED
+    local state = obs.obs_source_media_get_state(source)
+    local on = not obs.obs_source_muted(source)
+        and state ~= obs.OBS_MEDIA_STATE_PAUSED and state ~= obs.OBS_MEDIA_STATE_STOPPED
     obs.obs_source_release(source)
-    return paused
-end
-
--- The music keys. Lit in amber while paused, so it is not left off by mistake.
-local function add_music_keys(row)
-    local paused = music_paused()
-    if paused == nil then return end
-    row[#row + 1] = "+dim|← → Track"
-    row[#row + 1] = paused and "+amber|↓ Music off" or "+dim|↓ Music"
+    return on and "green|MUSIC ON" or "grey|MUSIC OFF"
 end
 
 local function has_small_camera(current)
@@ -302,7 +296,8 @@ local function key_row(current, streaming_setup)
     row[#row + 1] = "+dim|M Mic"
     row[#row + 1] = "+dim|B Mark"
     if has_small_camera(current) then row[#row + 1] = "+dim|↑ Move cam" end
-    add_music_keys(row)
+    row[#row + 1] = "+dim|← → Track"
+    row[#row + 1] = "+dim|↓ Music"
     -- Stop the stream and drop the delay. Only the streaming profile has it bound.
     if streaming_setup then row[#row + 1] = "+panic|End Panic" end
     return row, lit
@@ -320,6 +315,7 @@ function badge_lines()
 
     add(mic_badge())
     add(camera_badge(current_scene()))
+    add(music_badge())
     add(record_badge(elapsed))
     local live, warning = stream_badges(time)
     if streaming_setup or stream.phase ~= "off" then add(live) end
@@ -330,7 +326,7 @@ function badge_lines()
     local keys, lit = {}, false
     if show_keys then keys, lit = key_row(current, streaming_setup) end
     -- The lit shortcut names the scene; without one, or with the shortcuts put away,
-    -- the top row has to. The same goes for paused music.
+    -- the top row has to.
     local put_away = show_keys and hold_keys
     local on_break = break_badge(current, time)
     if on_break then
@@ -340,10 +336,7 @@ function badge_lines()
     end
     add(frame_line(on_break))
     add(countdown_line(current, time))
-    if put_away then
-        if music_paused() then add("amber|MUSIC OFF") end
-        add("@keys|hold")
-    end
+    if put_away then add("@keys|hold") end
     add(warning)
     if time < marks.hide_at then add(marks.flash) end
     for _, key in ipairs(keys) do add(key) end

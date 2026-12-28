@@ -86,18 +86,18 @@ stream-tmux() {
 - **The camera gets out of the way.** Ctrl+Alt+Up moves the small camera to the top right when it covers something, and back.
 - **I see what the camera hides.** A dashed outline on my screen shows where viewers see the camera. It is not in the video, and clicks pass through it.
 - **Shortcuts stay in OBS.** Ctrl+Alt+M doesn't also type into the terminal.
-- **Badges I can't miss**, so I don't talk into a muted mic, think I'm on camera when I'm not or forget I'm recording. The panel stays small: holding Ctrl+Alt opens the scene, mark, camera and music shortcuts underneath, with the current scene lit. Paused music shows in amber either way.
+- **Badges I can't miss**, so I don't talk into a muted mic, think I'm on camera when I'm not or forget I'm recording. The panel stays small: holding Ctrl+Alt opens the scene, mark, camera and music shortcuts underneath, with the current scene lit. Mic, camera and music each show on or off at all times.
 - **One glance says where I stand.** The panel's edge is red while I'm live or recording, and amber on Privacy, where it also counts how long the break has been.
 - **I don't miss my own start.** The last ten seconds of the Starting countdown show large in the middle of my screen, with beeps at 10, 3, 2 and 1, then what to press. Viewers don't see it. It runs only while I'm live or recording.
 - **The mic is checked, not just switched on.** Its badge has a level meter that moves even while muted, and the panel warns in amber if I talk with the mic off, if the mic is on but sends nothing, or if it is unplugged. Privacy and Starting mute on purpose, so talking there is fine.
 
 Recording, mic on:
 
-![Badges with a red edge: stream setup, mic on, camera on, recording, offline, Browser](docs/badges-mic-on.png)
+![Badges with a red edge: stream setup, mic on, camera on, music on, recording, offline, Browser](docs/badges-mic-on.png)
 
 On a break, while holding Ctrl+Alt:
 
-![Badges with an amber edge: stream setup, mic off, camera off, rec off, offline, Privacy 3:12; shortcuts with Privacy lit in amber](docs/badges-mic-off.png)
+![Badges with an amber edge: stream setup, mic off, camera off, music on, rec off, offline, Privacy 3:12; shortcuts with Privacy lit in amber](docs/badges-mic-off.png)
 
 Only I see them: no scene captures them, and clicks pass through. Under Tools > Scripts, untick **Show them only while I hold Ctrl+Alt** to keep the shortcuts always open, or **Show the scene shortcuts under the badges** to have none.
 
