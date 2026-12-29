@@ -36,6 +36,20 @@ That shapes the scenes:
 | `06 - Starting` | Today's title and a 5-minute countdown | Before I start talking |
 | `07 - Ending` | Me on camera and where to follow | Saying goodbye |
 
+<table>
+<tr>
+<td width="50%"><img src="docs/scene-talk.jpg" alt="The camera on the left, today's title and links on the right"><br><sub>Talk</sub></td>
+<td width="50%"><img src="docs/scene-starting.jpg" alt="Today's title, a countdown, links and the cat"><br><sub>Starting</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/scene-browser.jpg" alt="say42.com in the stream browser with a small camera in the corner"><br><sub>Browser</sub></td>
+<td width="50%"><img src="docs/scene-terminal.jpg" alt="A terminal showing this repo's commits with a small camera in the corner"><br><sub>Terminal</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/scene-privacy.jpg" alt="A Back shortly card with the cat"><br><sub>Privacy / Break</sub></td>
+</tr>
+</table>
+
 **Why capture single windows?** Each is captured on its own, never the whole screen, so notifications, other apps and OBS itself stay out of the picture. Whatever is *inside* those windows still shows, including tabs, bookmarks, terminal output, and in File Explorer the folder path, drive names and sidebar, and in Photos the file name.
 
 The Files scene shows only a File Explorer or Photos window you have focused. Focusing any folder or picture switches to it, so use Privacy before opening a private one. Close or minimise that window and OBS goes back to the last Browser or Terminal scene.
@@ -81,7 +95,7 @@ stream-tmux() {
 - **The broadcast form fills itself.** Title, description, thumbnail and the rest come from a saved folder.
 - **The title is on screen too.** The Talk and Starting pages show the title from that folder.
 - **Viewers know why I answer late.** When streaming, shield-style badges show the delay, an invitation to chat and 18+: under the text on Starting, Talk and Privacy, with delay and chat in place of the name under the small camera. Recordings have none.
-- **The camera sets itself.** A Windows restart resets it, so every start puts my values back, with a daylight White Balance from 09:00 to 17:00.
+- **The camera sets itself.** A Windows restart resets it, so every start puts my values back, and White Balance follows the daylight while OBS runs: it changes gradually, from 07:00 to 09:00 and from 16:30 to 18:30.
 - **Windows place themselves.** Chrome, Edge, Terminal, File Explorer and Photos go to 0,0 at full size, OBS takes the strip on the right.
 - **Scenes follow my focus** between browser, terminal and files, but never leave Privacy, Starting or Ending on their own.
 - **Music comes from OBS**, not a browser: shuffled [StreamBeats](https://streambeats.com) synthwave on every scene. It pauses once both recording and stream have stopped, and the next one starts it again.
@@ -99,6 +113,10 @@ stream-tmux() {
 Recording, mic on:
 
 ![Badges with a red edge: stream setup, mic on, camera on, music on, recording, offline, Browser](docs/badges-mic-on.png)
+
+Upright, after Ctrl+Alt+9:
+
+![The same badges stacked in one narrow column](docs/badges-upright.png)
 
 On a break, while holding Ctrl+Alt:
 
