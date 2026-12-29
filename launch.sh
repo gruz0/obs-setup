@@ -83,6 +83,9 @@ if [[ -n $settings ]]; then
     organize_args+=" -Settings \"${folder%\\}\""
 fi
 
+# Moves the camera's White Balance with the daylight while OBS runs.
+camera_args="-NoProfile -ExecutionPolicy Bypass -File \"$(wslpath -w "$here/set_camera.ps1")\""
+
 args="--profile \"$profile\" --collection \"$collection\" --scene \"$scene\""
 # Start through PowerShell so OBS stays open when this terminal closes.
 # Scene names must be plain ASCII: OBS garbles other characters in its options.
@@ -92,7 +95,8 @@ powershell.exe -NoProfile -Command \
     "\$env:NVAFX_SDK_DIR = [Environment]::GetEnvironmentVariable('NVAFX_SDK_DIR', 'Machine')
      if (-not \$env:NVAFX_SDK_DIR) { 'WARNING: NVIDIA Audio Effects SDK not found, the mic has no noise removal.' }
      \$obs = Start-Process '$obs_dir\\obs64.exe' -WorkingDirectory '$obs_dir' -ArgumentList '${args//\'/\'\'}' -PassThru
-     Start-Process powershell.exe -WindowStyle Hidden -ArgumentList ('${organize_args//\'/\'\'} -ObsPid ' + \$obs.Id)"
+     Start-Process powershell.exe -WindowStyle Hidden -ArgumentList ('${organize_args//\'/\'\'} -ObsPid ' + \$obs.Id)
+     Start-Process powershell.exe -WindowStyle Hidden -ArgumentList ('${camera_args//\'/\'\'} -ObsPid ' + \$obs.Id)"
 
 echo "Starting OBS: $profile, scene $scene"
 

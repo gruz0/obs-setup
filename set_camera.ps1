@@ -1,12 +1,15 @@
 # Sets the webcam. A Windows restart or replugging resets it, so launch.sh runs this on every
 # start. These values suit my camera and room: change them for yours.
 #   -WhiteBalance 4500   use this instead of choosing by the clock
-param([int]$WhiteBalance = 0, [string]$Camera = 'C922')
+#   -ObsPid 1234         keep White Balance following the clock until that process ends
+param([int]$WhiteBalance = 0, [string]$Camera = 'C922', [int]$ObsPid = 0)
 
-# By the clock: daylight is bluer than my evening room.
-if ($WhiteBalance -eq 0) {
-    $hour = (Get-Date).Hour
-    $WhiteBalance = if ($hour -ge 9 -and $hour -lt 17) { 5500 } else { 3000 }
+# By the clock: daylight is bluer than my evening room. It slides from one to the other, 7 to 9
+# in the morning and 16:30 to 18:30 in the evening, so viewers see no jump. In steps of 100.
+function Get-ClockWhiteBalance {
+    $time = (Get-Date).TimeOfDay.TotalHours
+    $daylight = [Math]::Max(0.0, [Math]::Min(1.0, [Math]::Min(($time - 7) / 2, (18.5 - $time) / 2)))
+    [int](100 * [Math]::Round(30 + 25 * $daylight))
 }
 
 Add-Type -TypeDefinition @'
@@ -59,6 +62,12 @@ public static class Webcam {
         return null;
     }
 
+    public static bool SetWhiteBalance(object camera, int value) {
+        var picture = (IAMVideoProcAmp)camera;
+        int now, flags;
+        return picture.Set(7, value, 2) == 0 && picture.Get(7, out now, out flags) == 0 && now == value;
+    }
+
     // Returns the names of the settings the camera refused or did not keep.
     public static string[] Apply(object camera, int whiteBalance) {
         const int Auto = 1, Manual = 2;
@@ -89,6 +98,23 @@ public static class Webcam {
 }
 '@
 
+# Writes only when the clock's value changes, so a change made by hand lasts until the next step.
+if ($ObsPid) {
+    $last = Get-ClockWhiteBalance
+    while (Get-Process -Id $ObsPid -ErrorAction SilentlyContinue) {
+        Start-Sleep -Seconds 30
+        $next = Get-ClockWhiteBalance
+        if ($next -eq $last) { continue }
+        $device = [Webcam]::Find($Camera)
+        if ($device -and [Webcam]::SetWhiteBalance($device, $next)) {
+            Write-Output "White Balance $next."
+            $last = $next
+        }
+    }
+    exit
+}
+
+if ($WhiteBalance -eq 0) { $WhiteBalance = Get-ClockWhiteBalance }
 $device = [Webcam]::Find($Camera)
 if (-not $device) {
     Write-Output "No camera named like '$Camera'."
