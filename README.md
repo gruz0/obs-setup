@@ -140,7 +140,7 @@ The preview stays on top, so I always see what is going out.
 | I use | Because | Change it if |
 |---|---|---|
 | 2560x1440 at 60 fps | Text is captured 1:1 | Your monitor is smaller, or your PC or upload can't keep up |
-| Recording in HEVC 4:4:4 (CQP 20) | Coloured text stays crisp in the file | Your editor can't open it, or your GPU can't encode it |
+| Recording in HEVC 4:4:4 (CQP 20); while streaming, a copy of the stream instead | Coloured text stays crisp in the file, and a stream costs one encode, not two | Your editor can't open it, or your GPU can't encode it |
 | Streaming in HEVC at 24000 kbps | A screen full of small text needs the bits | Your upload can't hold well above 24 Mbps |
 | 30 s stream delay | Time to drop a secret before viewers get it | You want to chat live |
 | Window capture with **Client Area** off | With it on, mine was 2 px narrow and the stretch blurred text | Your own test recording looks better with it on |
