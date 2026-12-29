@@ -104,6 +104,7 @@ stream-tmux() {
 - **What I'm open to, on repeat.** Lines under an `## Open to` heading in the same file take turns every 15 minutes while streaming or recording, under an "open to / founding roles" label, and are never ticked. `fun_facts.lua` sets how often.
 - **The camera gets out of the way.** Ctrl+Alt+Up moves the small camera to the top right when it covers something, and back.
 - **I see what the camera hides.** A dashed outline on my screen shows where viewers see the camera. It is not in the video, and clicks pass through it.
+- **No detour to a far server.** YouTube's address sometimes points at a server across the world, and the upload can't keep up. During the stream delay a script asks again until it gets a near one.
 - **Trouble leaves a trace.** While I'm live, the PC's load, the upload and the lost frames go into a log, so a warning from YouTube can be matched with what was happening.
 - **Shortcuts stay in OBS.** Ctrl+Alt+M doesn't also type into the terminal.
 - **Badges I can't miss**, so I don't talk into a muted mic, think I'm on camera when I'm not or forget I'm recording. The panel stays small: holding Ctrl+Alt opens the scene, mark, camera and music shortcuts underneath, with the current scene lit. Mic, camera and music each show on or off at all times.
@@ -277,6 +278,7 @@ That makes a dated folder in `D:\Streams\Broadcasts`. Start with it and OBS open
 | `claim_hotkeys.lua` | Claims Ctrl+Alt 0-9, number pad, M, F, B, J, End and the four arrows, plus F8 and F9, while OBS is open. If you change shortcuts in OBS, change its list too |
 | `music_pause.lua` | Pauses the music once both recording and stream have stopped |
 | `stream_log.lua` and `.ps1` | While streaming, write the PC's load, upload and lost frames to a CSV in `D:\Streams\Logs`, one row every 2 s, one file per stream |
+| `near_server.lua` and `.ps1` | When a stream starts, make sure Windows answers the YouTube server name with a near address before OBS connects, and log it to `D:\Streams\Logs\server.log`. Needs the stream delay |
 | `camera_corner.lua` | Moves the small camera between the bottom and top right corners |
 | `fun_facts.lua` | Picks an unticked fact, sends it to the `Fun Fact` browser source (`overlays/fact.html`) on top of every scene, and ticks it |
 | `status_badges.lua` and `.ps1` | Draw the badges: setup, mic, camera, recording time, stream state, dropped frames, and, while Ctrl+Alt is held, the scene shortcuts with the current one lit, plus the panic key in the streaming setup. The panel reads the mic level from Windows, before OBS's filters; set what counts as talking under Tools > Scripts. With a delay they count down until viewers see the start and the end. On Browser, Terminal and Files they also outline where the camera covers the window, and on Starting they count down the last ten seconds; untick either under Tools > Scripts. The countdown's length is set twice: in `starting.html` and in `status_badges.lua` |
