@@ -125,6 +125,7 @@ The preview stays on top, so I always see what is going out.
 | Ctrl+Alt+6 | Starting **and** mute |
 | Ctrl+Alt+7 | Ending |
 | Ctrl+Alt+8 | Move the status panel from the center to the right, then the left, when it covers something. It stays there until the next press |
+| Ctrl+Alt+9 | Stack the status panel in one narrow column, or lay it flat again. It stays that way until the next press |
 | Ctrl+Alt+M | Mute or unmute |
 | Ctrl+Alt+F | Refit the focused window |
 | Ctrl+Alt+B | Mark this moment, for chapters and Shorts |
@@ -254,7 +255,7 @@ That makes a dated folder in `D:\Streams\Broadcasts`. Start with it and OBS open
 |---|---|
 | `fit_stream_window.lua` | Sizes Chrome, Edge, Terminal, File Explorer and Photos when OBS starts, and Explorer and Photos whenever you focus them (Edge 1 px narrower, or Chrome stops drawing underneath it and the stream freezes), then puts OBS to their right and keeps it on screen, as the delay countdown would widen it |
 | `scene_switcher.lua` | Follows the focused window. Keep OBS's built-in Automatic Scene Switcher stopped: it would switch away from Privacy, Starting and Ending |
-| `claim_hotkeys.lua` | Claims Ctrl+Alt 0-8, number pad, M, F, B, J, End and the four arrows, plus F8 and F9, while OBS is open. If you change shortcuts in OBS, change its list too |
+| `claim_hotkeys.lua` | Claims Ctrl+Alt 0-9, number pad, M, F, B, J, End and the four arrows, plus F8 and F9, while OBS is open. If you change shortcuts in OBS, change its list too |
 | `music_pause.lua` | Pauses the music once both recording and stream have stopped |
 | `camera_corner.lua` | Moves the small camera between the bottom and top right corners |
 | `fun_facts.lua` | Picks an unticked fact, sends it to the `Fun Fact` browser source (`overlays/fact.html`) on top of every scene, and ticks it |

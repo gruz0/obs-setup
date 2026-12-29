@@ -4,7 +4,7 @@
 -- They are drawn by their own process (status_badges.ps1); this script decides
 -- what they say and hands it over in a file.
 -- Ctrl+Alt+8 moves the panel between the center, right and left, for when it covers
--- something.
+-- something, and Ctrl+Alt+9 stacks it upright or lays it flat again.
 -- It also does "mark this moment" (Ctrl+Alt+B), as it knows the video's clock: the
 -- time goes into a .markers.txt file next to the recording, ready to use as
 -- YouTube chapters.
@@ -37,7 +37,8 @@ local APART = 10000                          -- YouTube chapters are at least th
 local pressed_at = nil                       -- when Start Streaming was clicked
 local recording = nil                        -- path of this session's recording
 local marks = { file = nil, last = nil, flash = nil, hide_at = 0 }
-local mark_key, place_key = nil, nil
+local mark_key, place_key, turn_key = nil, nil, nil
+local vertical = false       -- the badges one under another
 local PLACES = { center = "right", right = "left", left = "center" }  -- where a press takes it
 local place = "center"
 local recorded, ticked = 0, nil              -- milliseconds recorded, last tick
@@ -187,6 +188,10 @@ end
 
 function move_panel(pressed)
     if pressed then place = PLACES[place] end
+end
+
+function turn_panel(pressed)
+    if pressed then vertical = not vertical end
 end
 
 -- Off when paused, stopped or muted in the mixer. nil without a music source.
@@ -349,7 +354,8 @@ local function key_row(current, streaming_setup)
     if has_small_camera(current) then row[#row + 1] = "+dim|↑ Move cam" end
     row[#row + 1] = "+dim|← → Track"
     row[#row + 1] = "+dim|↓ Music"
-    row[#row + 1] = "+dim|8 Panel"
+    row[#row + 1] = "+dim|8 Move"
+    row[#row + 1] = "+dim|9 Turn"
     -- Stop the stream and drop the delay. Only the streaming profile has it bound.
     if streaming_setup then row[#row + 1] = "+panic|End Panic" end
     return row, lit
@@ -391,6 +397,7 @@ function badge_lines()
     add(countdown_line(current, time))
     if put_away then add("@keys|hold") end
     if place ~= "center" then add("@place|" .. place) end
+    if vertical then add("@vertical") end
     add(warning)
     if time < marks.hide_at then add(marks.flash) end
     for _, key in ipairs(keys) do add(key) end
@@ -462,6 +469,10 @@ function script_save(settings)
     obs.obs_data_set_array(settings, "place_key", keys)
     obs.obs_data_array_release(keys)
     obs.obs_data_set_string(settings, "panel_place", place)
+    keys = obs.obs_hotkey_save(turn_key)
+    obs.obs_data_set_array(settings, "turn_key", keys)
+    obs.obs_data_array_release(keys)
+    obs.obs_data_set_bool(settings, "panel_vertical", vertical)
 end
 
 function script_update(settings)
@@ -501,7 +512,10 @@ function script_load(settings)
                             { "OBS_KEY_B" })
     place_key = register_key(settings, "move_panel", "place_key", "Move the status panel", move_panel,
                              { "OBS_KEY_8", "OBS_KEY_NUM8" })
-    -- Read here only: script_update also runs on a property change, with the value last saved.
+    turn_key = register_key(settings, "turn_panel", "turn_key", "Turn the status panel", turn_panel,
+                            { "OBS_KEY_9", "OBS_KEY_NUM9" })
+    vertical = obs.obs_data_get_bool(settings, "panel_vertical")
+    -- Read here only: script_update also runs on a property change, with the values last saved.
     local saved = obs.obs_data_get_string(settings, "panel_place")
     place = PLACES[saved] and saved or "center"
     state_file = os.getenv("TEMP") .. "\\obs_status_badges.txt"

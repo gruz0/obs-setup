@@ -17,6 +17,7 @@ local CTRL_ALT = 0x0002 + 0x0001 + 0x4000    -- Ctrl, Alt, no auto-repeat
 local KEYS = {                               -- keep in step with the shortcuts set in OBS
     0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37,   -- 0 to 7: scenes
     0x38, 0x68,                              -- 8, and on the number pad: move the status panel
+    0x39, 0x69,                              -- 9: turn the status panel
     0x60, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67,   -- the same on the number pad
     0x4D,                                    -- M: mute the microphone
     0x46,                                    -- F: fit the focused window

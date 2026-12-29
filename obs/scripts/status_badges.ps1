@@ -9,6 +9,8 @@
 # A line "@frame|red" or "@frame|amber" colours the panel's edge.
 # A line "@place|left" or "@place|right" puts the panel against that edge of the captured
 # window instead of centred on it.
+# A line "@vertical" stacks everything in one column, as wide as the mic badge, with the
+# text against its left side.
 # A line "@count|end|muted|beeps" is the Starting page's clock: when it runs out, as a
 # GetTickCount value. Its last ten seconds show large in the middle of the screen.
 # A line "@fact|code, talk or page|camera on top (0 or 1)|fact or open|words" shows that card
@@ -348,6 +350,7 @@ public class BadgeRow : Form {
     readonly KeyReveal reveal = new KeyReveal();
     bool holdKeys, revealed;
     string frame = "", place = "";
+    bool vertical;
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
 
     const int Padding_ = 9, Gap = 4, Tall = 30;
@@ -414,6 +417,11 @@ public class BadgeRow : Form {
         place = side;
         Arrange();
     }
+    public void SetVertical(bool upright) {
+        if (upright == vertical) return;
+        vertical = upright;
+        Arrange();
+    }
     public void SetFrame(string colour) {
         if (colour == frame) return;
         frame = colour;
@@ -462,9 +470,45 @@ public class BadgeRow : Form {
         high = top;
         Arrange();
     }
+    // Left-aligned text wraps inside its box, so measuring and drawing use the same flags.
+    const TextFormatFlags Stacked = TextFormatFlags.NoPadding | TextFormatFlags.WordBreak;
+    static int TallFor(string text, Font f, int wide) {
+        return TextRenderer.MeasureText(text, f, new Size(wide, int.MaxValue), Stacked).Height;
+    }
+    // One under another. A badge whose words do not fit the column gets a second line.
+    static Rectangle[] Column(string[] row, Font f, int y, int tall, int wide, int meterAt, out int bottom) {
+        Rectangle[] result = new Rectangle[row.Length];
+        for (int i = 0; i < row.Length; i++) {
+            int room = wide - 2 * Padding_ - (i == meterAt ? MeterWide + Padding_ : 0);
+            int h = Math.Max(tall, TallFor(row[i], f, room) + 8);
+            result[i] = new Rectangle(Frame, y, wide, h);
+            y += h + Gap;
+        }
+        bottom = y;
+        return result;
+    }
+    void ArrangeColumn() {
+        // As wide as the mic badge at its widest, so the column never changes width.
+        int inner = TextRenderer.MeasureText("MIC OFF", font).Width + 2 * Padding_ + MeterWide + Padding_;
+        int y;
+        boxes = Column(texts, font, Frame, Tall, inner, mic, out y);
+        keyBoxes = Column(!holdKeys || revealed ? keys : new string[0], small, y, KeyTall, inner, -1, out y);
+        if (warning != "") {
+            warnBox = new Rectangle(Frame, y, inner, TallFor(warning, big, inner - 2 * Padding_) + 2 * Padding_);
+            y = warnBox.Bottom + Gap;
+        }
+        Put(inner + 2 * Frame, y - Gap + Frame);
+    }
+    void Put(int total, int height) {
+        // The captured window starts at 0 and is twice as wide as its middle.
+        int x = place == "left" ? Edge : place == "right" ? 2 * middle - Edge - total : middle - total / 2;
+        Bounds = new Rectangle(x, high, total, height);
+        Invalidate();
+    }
     void Arrange() {
         if (texts.Length == 0) return;
         mic = Array.FindIndex(texts, t => t.StartsWith("MIC "));
+        if (vertical) { ArrangeColumn(); return; }
         int first, second;
         boxes = Line(texts, font, Padding_, Frame, Tall, mic, out first);
         keyBoxes = Line(!holdKeys || revealed ? keys : new string[0], small, KeyPadding, Frame + Tall + Gap, KeyTall, -1, out second);
@@ -479,10 +523,17 @@ public class BadgeRow : Form {
             warnBox = new Rectangle(Frame, height - Frame + Gap, inner, WarnTall);
             height += Gap + WarnTall;
         }
-        // The captured window starts at 0 and is twice as wide as its middle.
-        int x = place == "left" ? Edge : place == "right" ? 2 * middle - Edge - total : middle - total / 2;
-        Bounds = new Rectangle(x, high, total, height);
-        Invalidate();
+        Put(total, height);
+    }
+    // Centred, or in the column against the left side.
+    void Words(Graphics g, string text, Font f, Rectangle box, Color colour) {
+        if (!vertical) {
+            TextRenderer.DrawText(g, text, f, box, colour, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            return;
+        }
+        int wide = box.Width - 2 * Padding_, tall = TallFor(text, f, wide);
+        Rectangle at = new Rectangle(box.X + Padding_, box.Y + (box.Height - tall) / 2, wide, tall);
+        TextRenderer.DrawText(g, text, f, at, colour, Stacked);
     }
     protected override bool ShowWithoutActivation { get { return true; } }
     protected override CreateParams CreateParams {
@@ -509,19 +560,16 @@ public class BadgeRow : Form {
                 words.Width -= MeterWide + Padding_;
                 DrawMeter(e.Graphics, boxes[i]);
             }
-            TextRenderer.DrawText(e.Graphics, texts[i], font, words, Color.White,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            Words(e.Graphics, texts[i], font, words, Color.White);
         }
         if (warning != "") {
             using (Brush brush = new SolidBrush(Color.FromArgb(255, 176, 32))) e.Graphics.FillRectangle(brush, warnBox);
             using (Pen edge = new Pen(Color.White, 2)) e.Graphics.DrawRectangle(edge, warnBox);
-            TextRenderer.DrawText(e.Graphics, warning, big, warnBox, Color.FromArgb(26, 18, 0),
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            Words(e.Graphics, warning, big, warnBox, Color.FromArgb(26, 18, 0));
         }
         for (int i = 0; i < keyBoxes.Length; i++) {
             using (Brush brush = new SolidBrush(keyColours[i])) e.Graphics.FillRectangle(brush, keyBoxes[i]);
-            TextRenderer.DrawText(e.Graphics, keys[i], small, keyBoxes[i], keyTexts[i],
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            Words(e.Graphics, keys[i], small, keyBoxes[i], keyTexts[i]);
         }
     }
     // Ten rising bars, lit up to the level. The line underneath marks where talking starts.
@@ -624,6 +672,7 @@ $timer.add_Tick({
     }
 
     $row.SetHold($lines -contains "@keys|hold")
+    $row.SetVertical($lines -contains "@vertical")
     $row.SetPlace($(if ($lines -contains "@place|left") { "left" } elseif ($lines -contains "@place|right") { "right" } else { "" }))
     $row.SetFrame($(if ($lines -contains "@frame|red") { "red" } elseif ($lines -contains "@frame|amber") { "amber" } else { "" }))
     $mic = @($lines | Where-Object { $_ -like "@mic|*" })
