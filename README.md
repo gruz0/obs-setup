@@ -188,7 +188,7 @@ Desktop sound isn't captured, so anything played in a browser is silent for view
 | `organize.ps1` | After OBS closes, moves that session's recordings into their own folder |
 | `transcript.sh` | Transcribes the newest recording's microphone track with [Parley](https://github.com/gruz0/parley), which it expects in `~/Projects/parley` (set `PARLEY_DIR`) |
 | `set_camera.ps1` | Sets the webcam, and while OBS runs moves White Balance with the daylight; `-WhiteBalance 4500` overrides the choice by the clock at start |
-| `open_chrome.ps1` | Opens the stream browser: its own profile, window named `stream-chrome`, with the pages I show most in tabs |
+| `open_chrome.ps1` | Opens the stream browser: its own profile, window named `stream-chrome`, with the pages I show most in tabs and animations on |
 | `export.py` | Refreshes `obs/` from the live settings |
 
 ### Restore

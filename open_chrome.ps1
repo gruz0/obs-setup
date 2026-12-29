@@ -16,6 +16,7 @@ Start-Process chrome.exe -ArgumentList @(
     "--window-name=stream-chrome"
     "--no-first-run"
     "--no-default-browser-check"
+    "--force-prefers-no-reduced-motion"   # animations on, though Windows has them off
     "https://say42.com/"
     "https://alexkadyrov.com/"
     "https://github.com/say42hq"
