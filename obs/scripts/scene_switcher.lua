@@ -5,6 +5,9 @@ obs = obslua
 
 ffi.cdef[[
 void *GetForegroundWindow(void);
+int IsWindow(void *hwnd);
+int IsWindowVisible(void *hwnd);
+int IsIconic(void *hwnd);
 void *FindWindowA(const char *cls, const char *title);
 int GetWindowTextW(void *hwnd, unsigned short *buffer, int size);
 int GetClassNameA(void *hwnd, char *buffer, int size);
@@ -40,6 +43,8 @@ local GUARDED = {
 local HOLD = { "Privacy", "Starting", "Ending" }
 local last_key = ""
 local captured = nil                 -- the window the Files capture points at
+local missing = 0                    -- ticks in a row without that window
+local back = "02 - Talk"             -- where to go then: the last Browser or Terminal scene
 local settle = 20                    -- ticks (6 s) after start that leave the starting scene alone
 
 local function program(id)
@@ -131,6 +136,24 @@ end
 
 local started = false
 
+-- With its window closed or minimised, the Files scene has nothing to show, so leave it
+-- once. Three ticks (1 s), as closing Photos can hand the focus back to Explorer late.
+local function leave_empty_files(current, files)
+    for _, rule in ipairs(RULES) do
+        if current == rule[2] then back = current end
+    end
+    if captured == nil then return end
+    if user32.IsWindow(captured) ~= 0 and user32.IsWindowVisible(captured) ~= 0
+        and user32.IsIconic(captured) == 0 then
+        missing = 0
+        return
+    end
+    missing = missing + 1
+    if missing < 3 or files then return end
+    captured, missing = nil, 0
+    if current == FILES.scene then show(back) end
+end
+
 function tick()
     if not started then
         started = true
@@ -139,10 +162,12 @@ function tick()
     local title, hwnd, files = focused_window()
     local key = files and (tostring(hwnd) .. title) or title
     if settle > 0 then settle = settle - 1 end
+    local current = current_scene()
+    leave_empty_files(current, files)
     if key == last_key then return end   -- like OBS: act only when the window changes
     last_key = key
     if settle > 0 then return end
-    local current = current_scene()
+    current = current_scene()
     if current == "" then return end
     for _, name in ipairs(HOLD) do
         if current:find(name, 1, true) then return end
@@ -150,8 +175,8 @@ function tick()
     if files then
         -- A new name in the same window (next picture, another folder) needs no new
         -- capture, unless OBS missed the window while its name was changing.
-        if tostring(hwnd) ~= captured or capture_is_empty() then
-            captured = tostring(hwnd)
+        if hwnd ~= captured or capture_is_empty() then
+            captured, missing = hwnd, 0
             point_capture(title)
         end
         if current ~= FILES.scene then show(FILES.scene) end
@@ -166,7 +191,7 @@ function tick()
 end
 
 function script_description()
-    return "Follows the focused window (stream-chrome, stream-tmux, File Explorer, Photos) and stays on Privacy, Starting and Ending until you leave them."
+    return "Follows the focused window (stream-chrome, stream-tmux, File Explorer, Photos), leaves Files when its window is closed, and stays on Privacy, Starting and Ending until you leave them."
 end
 
 function script_load()

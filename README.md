@@ -38,7 +38,7 @@ That shapes the scenes:
 
 **Why capture single windows?** Each is captured on its own, never the whole screen, so notifications, other apps and OBS itself stay out of the picture. Whatever is *inside* those windows still shows, including tabs, bookmarks, terminal output, and in File Explorer the folder path, drive names and sidebar, and in Photos the file name.
 
-The Files scene shows only a File Explorer or Photos window you have focused. Focusing any folder or picture switches to it, so use Privacy before opening a private one.
+The Files scene shows only a File Explorer or Photos window you have focused. Focusing any folder or picture switches to it, so use Privacy before opening a private one. Close or minimise that window and OBS goes back to the last Browser or Terminal scene.
 
 **Why `stream-tmux`?** My everyday terminal has history, autosuggestions and work in it, so OBS only captures a window titled `stream-tmux`: a separate tmux server whose shells start with no history. The Terminal scene stays empty for any other terminal, and goes empty when that window stops being `stream-tmux`. Keep it in its own window, not a tab. In `~/.zshrc`:
 
