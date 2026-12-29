@@ -3,6 +3,8 @@
 -- the badges are not part of the stream or the recording.
 -- They are drawn by their own process (status_badges.ps1); this script decides
 -- what they say and hands it over in a file.
+-- Ctrl+Alt+8 moves the panel between the center, right and left, for when it covers
+-- something.
 -- It also does "mark this moment" (Ctrl+Alt+B), as it knows the video's clock: the
 -- time goes into a .markers.txt file next to the recording, ready to use as
 -- YouTube chapters.
@@ -35,7 +37,9 @@ local APART = 10000                          -- YouTube chapters are at least th
 local pressed_at = nil                       -- when Start Streaming was clicked
 local recording = nil                        -- path of this session's recording
 local marks = { file = nil, last = nil, flash = nil, hide_at = 0 }
-local mark_key = nil
+local mark_key, place_key = nil, nil
+local PLACES = { center = "right", right = "left", left = "center" }  -- where a press takes it
+local place = "center"
 local recorded, ticked = 0, nil              -- milliseconds recorded, last tick
 local dropped, dropping_until = 0, 0
 
@@ -179,6 +183,10 @@ function mark_moment(pressed)
     marks.last = at
     flash("green|MARKED " .. video_time(at))
     obs.script_log(obs.LOG_INFO, "marked " .. video_time(at))
+end
+
+function move_panel(pressed)
+    if pressed then place = PLACES[place] end
 end
 
 -- Off when paused, stopped or muted in the mixer. nil without a music source.
@@ -341,6 +349,7 @@ local function key_row(current, streaming_setup)
     if has_small_camera(current) then row[#row + 1] = "+dim|↑ Move cam" end
     row[#row + 1] = "+dim|← → Track"
     row[#row + 1] = "+dim|↓ Music"
+    row[#row + 1] = "+dim|8 Panel"
     -- Stop the stream and drop the delay. Only the streaming profile has it bound.
     if streaming_setup then row[#row + 1] = "+panic|End Panic" end
     return row, lit
@@ -381,6 +390,7 @@ function badge_lines()
     add(frame_line(on_break))
     add(countdown_line(current, time))
     if put_away then add("@keys|hold") end
+    if place ~= "center" then add("@place|" .. place) end
     add(warning)
     if time < marks.hide_at then add(marks.flash) end
     for _, key in ipairs(keys) do add(key) end
@@ -448,6 +458,10 @@ function script_save(settings)
     local keys = obs.obs_hotkey_save(mark_key)
     obs.obs_data_set_array(settings, "mark_key", keys)
     obs.obs_data_array_release(keys)
+    keys = obs.obs_hotkey_save(place_key)
+    obs.obs_data_set_array(settings, "place_key", keys)
+    obs.obs_data_array_release(keys)
+    obs.obs_data_set_string(settings, "panel_place", place)
 end
 
 function script_update(settings)
@@ -460,27 +474,36 @@ function script_update(settings)
     talking_level = obs.obs_data_get_int(settings, "talking_level")
 end
 
--- Ctrl+Alt+B until another key is chosen under Settings > Hotkeys.
-local function register_mark_key(settings)
-    mark_key = obs.obs_hotkey_register_frontend("mark_moment", "Mark this moment", mark_moment)
+-- Ctrl+Alt with the given keys until others are chosen under Settings > Hotkeys.
+local function register_key(settings, name, saved, label, callback, defaults)
+    local hotkey = obs.obs_hotkey_register_frontend(name, label, callback)
     local keys
-    if obs.obs_data_has_user_value(settings, "mark_key") then
-        keys = obs.obs_data_get_array(settings, "mark_key")
+    if obs.obs_data_has_user_value(settings, saved) then
+        keys = obs.obs_data_get_array(settings, saved)
     else
         keys = obs.obs_data_array_create()
-        local key = obs.obs_data_create()
-        obs.obs_data_set_bool(key, "control", true)
-        obs.obs_data_set_bool(key, "alt", true)
-        obs.obs_data_set_string(key, "key", "OBS_KEY_B")
-        obs.obs_data_array_push_back(keys, key)
-        obs.obs_data_release(key)
+        for _, default in ipairs(defaults) do
+            local key = obs.obs_data_create()
+            obs.obs_data_set_bool(key, "control", true)
+            obs.obs_data_set_bool(key, "alt", true)
+            obs.obs_data_set_string(key, "key", default)
+            obs.obs_data_array_push_back(keys, key)
+            obs.obs_data_release(key)
+        end
     end
-    obs.obs_hotkey_load(mark_key, keys)
+    obs.obs_hotkey_load(hotkey, keys)
     obs.obs_data_array_release(keys)
+    return hotkey
 end
 
 function script_load(settings)
-    register_mark_key(settings)
+    mark_key = register_key(settings, "mark_moment", "mark_key", "Mark this moment", mark_moment,
+                            { "OBS_KEY_B" })
+    place_key = register_key(settings, "move_panel", "place_key", "Move the status panel", move_panel,
+                             { "OBS_KEY_8", "OBS_KEY_NUM8" })
+    -- Read here only: script_update also runs on a property change, with the value last saved.
+    local saved = obs.obs_data_get_string(settings, "panel_place")
+    place = PLACES[saved] and saved or "center"
     state_file = os.getenv("TEMP") .. "\\obs_status_badges.txt"
     -- A new token makes badges left over from an earlier load close themselves.
     token = tostring(os.time()) .. "." .. tostring(now())

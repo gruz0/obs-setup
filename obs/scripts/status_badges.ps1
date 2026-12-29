@@ -7,6 +7,8 @@
 # A line "@cam|x|y|width|height" draws a dashed box there: what the camera covers.
 # With a line "@keys|hold" the second row shows only while Ctrl+Alt is held.
 # A line "@frame|red" or "@frame|amber" colours the panel's edge.
+# A line "@place|left" or "@place|right" puts the panel against that edge of the captured
+# window instead of centred on it.
 # A line "@count|end|muted|beeps" is the Starting page's clock: when it runs out, as a
 # GetTickCount value. Its last ten seconds show large in the middle of the screen.
 # A line "@fact|code, talk or page|camera on top (0 or 1)|fact or open|words" shows that card
@@ -345,10 +347,11 @@ public class BadgeRow : Form {
     Rectangle warnBox;
     readonly KeyReveal reveal = new KeyReveal();
     bool holdKeys, revealed;
-    string frame = "";
+    string frame = "", place = "";
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
 
     const int Padding_ = 9, Gap = 4, Tall = 30;
+    const int Edge = 24;                        // from the side, when not centred
     const int Border = 2, Frame = Border + 4;   // light edge, then dark margin
     const int KeyPadding = 7, KeyTall = 22;
     readonly Font font = new Font("Segoe UI", 12, FontStyle.Bold);
@@ -404,6 +407,11 @@ public class BadgeRow : Form {
     public void SetHold(bool hold) {
         if (hold == holdKeys) return;
         holdKeys = hold;
+        Arrange();
+    }
+    public void SetPlace(string side) {
+        if (side == place) return;
+        place = side;
         Arrange();
     }
     public void SetFrame(string colour) {
@@ -471,7 +479,9 @@ public class BadgeRow : Form {
             warnBox = new Rectangle(Frame, height - Frame + Gap, inner, WarnTall);
             height += Gap + WarnTall;
         }
-        Bounds = new Rectangle(middle - total / 2, high, total, height);
+        // The captured window starts at 0 and is twice as wide as its middle.
+        int x = place == "left" ? Edge : place == "right" ? 2 * middle - Edge - total : middle - total / 2;
+        Bounds = new Rectangle(x, high, total, height);
         Invalidate();
     }
     protected override bool ShowWithoutActivation { get { return true; } }
@@ -614,6 +624,7 @@ $timer.add_Tick({
     }
 
     $row.SetHold($lines -contains "@keys|hold")
+    $row.SetPlace($(if ($lines -contains "@place|left") { "left" } elseif ($lines -contains "@place|right") { "right" } else { "" }))
     $row.SetFrame($(if ($lines -contains "@frame|red") { "red" } elseif ($lines -contains "@frame|amber") { "amber" } else { "" }))
     $mic = @($lines | Where-Object { $_ -like "@mic|*" })
     if ($mic.Count) {
