@@ -5,6 +5,8 @@
 # meter and the mic warnings. The level is read from Windows, so it is the mic
 # before OBS's filters and it moves while OBS has the mic muted.
 # A line "@cam|x|y|width|height" draws a dashed box there: what the camera covers.
+# A line "@quiet|seconds" means a stream is going out: after that long without a word
+# that viewers hear, the panel reminds me to talk.
 # With a line "@keys|hold" the second row shows only while Ctrl+Alt is held.
 # A line "@frame|red" or "@frame|amber" colours the panel's edge.
 # A line "@place|left" or "@place|right" puts the panel against that edge of the captured
@@ -83,6 +85,7 @@ public class MicWatch {
     int at;
     string state = "";
     long changed, talked = -1, silentSince = -1, missingSince = -1;
+    public bool Talking { get; private set; }
 
     public string Update(float peak, string newState, double thresholdDb, long ms) {
         if (newState != state) {
@@ -94,17 +97,33 @@ public class MicWatch {
         if (peak < 0) { if (missingSince < 0) missingSince = ms; } else missingSince = -1;
         // Dead: below -60 dB, far under any mic's hiss.
         if (peak >= 0 && peak < 0.001f) { if (silentSince < 0) silentSince = ms; } else silentSince = -1;
+        // Muted, what comes just after the click does not count.
+        loud[at] = peak > 0 && 20 * Math.Log10(peak) >= thresholdDb && (state == "on" || ms - changed >= Grace);
+        at = (at + 1) % Window;
+        int count = 0;
+        foreach (bool b in loud) if (b) count++;
+        Talking = count >= Needed;
+        if (Talking) talked = ms;
         if (state != "on" && state != "off") return "";
         if (missingSince >= 0 && ms - missingSince >= Gone) return "THE MIC IS NOT CONNECTED";
         if (state == "on")
             return silentSince >= 0 && ms - silentSince >= Dead ? "MIC IS ON BUT SENDS NOTHING" : "";
-
-        loud[at] = ms - changed >= Grace && peak > 0 && 20 * Math.Log10(peak) >= thresholdDb;
-        at = (at + 1) % Window;
-        int count = 0;
-        foreach (bool b in loud) if (b) count++;
-        if (count >= Needed) talked = ms;
         return talked >= 0 && ms - talked < Hold ? "YOU'RE TALKING, BUT THE MIC IS OFF   Ctrl+Alt+M" : "";
+    }
+}
+
+// Reminds me to talk after a long quiet while a stream goes out. Words said with the mic
+// off do not count, as viewers do not hear them.
+public class SilenceWatch {
+    long since = -1;
+    // after: seconds, 0 when there is nothing to remind about.
+    public string Update(bool heard, bool micOff, int after, long ms) {
+        if (after <= 0) { since = -1; return ""; }
+        if (since < 0 || heard) since = ms;
+        long quiet = (ms - since) / 1000;
+        if (quiet < after) return "";
+        string so = "QUIET FOR " + (quiet < 60 ? quiet + " S" : quiet / 60 + " MIN");
+        return so + (micOff ? " AND THE MIC IS OFF   Ctrl+Alt+M" : ". SAY WHAT YOU'RE DOING");
     }
 }
 
@@ -341,6 +360,8 @@ public class BadgeRow : Form {
     readonly Font big = new Font("Segoe UI", 15, FontStyle.Bold);
     readonly MicMeter meter = new MicMeter();
     readonly MicWatch watch = new MicWatch();
+    readonly SilenceWatch silence = new SilenceWatch();
+    int quietAfter;
     readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
     readonly Timer sampler = new Timer();
     string micState = "", micId = "", warning = "";
@@ -406,6 +427,7 @@ public class BadgeRow : Form {
         micId = id;
         threshold = thresholdDb;
     }
+    public void SetQuiet(int seconds) { quietAfter = seconds; }
     // From -36 dB: a mic hisses at about -29, which should look nearly empty.
     public void SetHold(bool hold) {
         if (hold == holdKeys) return;
@@ -433,6 +455,9 @@ public class BadgeRow : Form {
     void Sample() {
         float peak = micState == "" ? -1 : meter.Read(micId);
         string next = micState == "" ? "" : watch.Update(peak, micState, threshold, clock.ElapsedMilliseconds);
+        string nudge = silence.Update(micState == "on" && watch.Talking, micState == "off",
+                                      micState == "" ? 0 : quietAfter, clock.ElapsedMilliseconds);
+        if (next == "") next = nudge;   // a fault with the mic comes first
         int level = peak > 0 ? BarsFor(20 * Math.Log10(peak)) : 0;
         level = Math.Max(level, shownBars - 1);   // fall slowly enough to see
         bool ctrlAlt = (GetAsyncKeyState(0x11) & 0x8000) != 0 && (GetAsyncKeyState(0x12) & 0x8000) != 0;
@@ -675,6 +700,8 @@ $timer.add_Tick({
     $row.SetVertical($lines -contains "@vertical")
     $row.SetPlace($(if ($lines -contains "@place|left") { "left" } elseif ($lines -contains "@place|right") { "right" } else { "" }))
     $row.SetFrame($(if ($lines -contains "@frame|red") { "red" } elseif ($lines -contains "@frame|amber") { "amber" } else { "" }))
+    $quiet = @($lines | Where-Object { $_ -like "@quiet|*" })
+    $row.SetQuiet($(if ($quiet.Count) { [int]$quiet[0].Split("|")[1] } else { 0 }))
     $mic = @($lines | Where-Object { $_ -like "@mic|*" })
     if ($mic.Count) {
         $part = $mic[0].Split("|")

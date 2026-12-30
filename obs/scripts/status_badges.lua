@@ -30,6 +30,7 @@ local COUNTDOWN = 5 * 60000  -- as MINUTES in overlays/starting.html
 local starting_end = nil     -- when the Starting page's clock runs out
 local show_countdown, countdown_beeps = true, true
 local talking_level = -20   -- dB: above this counts as talking
+local quiet_after = 180     -- seconds without a word on stream before the reminder; 0: never
 
 local stream = { phase = "off", since = 0 }  -- off, starting, live, ending
 local LEAD = 30000                           -- you press after the good part, so go back this far
@@ -75,6 +76,15 @@ local function mic_line(current)
         state = (current:find("Privacy") or current:find("Starting")) and "ignore" or "off"
     end
     return "@mic|" .. state .. "|" .. (device ~= "" and device or "default") .. "|" .. talking_level
+end
+
+-- While a stream is going out, the panel times the quiet and reminds me to talk. Privacy
+-- and Starting are quiet on purpose, and the time starts again after them.
+local function quiet_line(current)
+    local going_out = stream.phase == "starting" or stream.phase == "live"
+    if quiet_after == 0 or not going_out then return nil end
+    if current and (current:find("Privacy") or current:find("Starting")) then return nil end
+    return "@quiet|" .. quiet_after
 end
 
 local function record_badge(elapsed)
@@ -380,6 +390,7 @@ function badge_lines()
 
     local current = current_scene()
     add(mic_line(current))
+    add(quiet_line(current))
     add(camera_line(current))
     add(fact_line(current))
     local keys, lit = {}, false
@@ -447,6 +458,7 @@ function script_defaults(settings)
     obs.obs_data_set_default_bool(settings, "show_countdown", true)
     obs.obs_data_set_default_bool(settings, "countdown_beeps", true)
     obs.obs_data_set_default_int(settings, "talking_level", -20)
+    obs.obs_data_set_default_int(settings, "quiet_after", 180)
 end
 
 function script_properties()
@@ -458,6 +470,8 @@ function script_properties()
     obs.obs_properties_add_bool(properties, "show_outline", "Outline on screen where the camera covers the window")
     obs.obs_properties_add_bool(properties, "show_fact", "Show the fun fact on screen too, where viewers see it")
     obs.obs_properties_add_int_slider(properties, "talking_level", "Talking level (dB)", -35, -5, 1)
+    obs.obs_properties_add_int_slider(properties, "quiet_after", "Remind me to talk after (seconds of quiet, 0: never)",
+                                      0, 600, 10)
     return properties
 end
 
@@ -483,6 +497,7 @@ function script_update(settings)
     show_countdown = obs.obs_data_get_bool(settings, "show_countdown")
     countdown_beeps = obs.obs_data_get_bool(settings, "countdown_beeps")
     talking_level = obs.obs_data_get_int(settings, "talking_level")
+    quiet_after = obs.obs_data_get_int(settings, "quiet_after")
 end
 
 -- Ctrl+Alt with the given keys until others are chosen under Settings > Hotkeys.

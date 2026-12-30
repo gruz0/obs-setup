@@ -111,6 +111,7 @@ stream-tmux() {
 - **One glance says where I stand.** The panel's edge is red while I'm live or recording, and amber on Privacy, where it also counts how long the break has been.
 - **I don't miss my own start.** The last ten seconds of the Starting countdown show large in the middle of my screen, with beeps at 10, 3, 2 and 1, then what to press. Viewers don't see it. It runs only while I'm live or recording.
 - **The mic is checked, not just switched on.** Its badge has a level meter that moves even while muted, and the panel warns in amber if I talk with the mic off, if the mic is on but sends nothing, or if it is unplugged. Privacy and Starting mute on purpose, so talking there is fine.
+- **It tells me when I've gone quiet.** After 3 minutes on stream without a word that viewers hear, muted or not, the panel reminds me to say what I'm doing, and goes away when I do. Not on Privacy or Starting. Set the time, or turn it off, under Tools > Scripts (`status_badges.lua`).
 
 Recording, mic on:
 
@@ -282,7 +283,7 @@ That makes a dated folder in `D:\Streams\Broadcasts`. Start with it and OBS open
 | `near_server.lua` and `.ps1` | When a stream starts, make sure Windows answers the YouTube server name with a near address before OBS connects, and log it to `D:\Streams\Logs\server.log`. Needs the stream delay |
 | `camera_corner.lua` | Moves the small camera between the bottom and top right corners |
 | `fun_facts.lua` | Picks an unticked fact, sends it to the `Fun Fact` browser source (`overlays/fact.html`) on top of every scene, and ticks it |
-| `status_badges.lua` and `.ps1` | Draw the badges: setup, mic, camera, recording time, stream state, dropped frames, and, while Ctrl+Alt is held, the scene shortcuts with the current one lit, plus the panic key in the streaming setup. The panel reads the mic level from Windows, before OBS's filters; set what counts as talking under Tools > Scripts. With a delay they count down until viewers see the start and the end. On Browser, Terminal and Files they also outline where the camera covers the window, and on Starting they count down the last ten seconds; untick either under Tools > Scripts. The countdown's length is set twice: in `starting.html` and in `status_badges.lua` |
+| `status_badges.lua` and `.ps1` | Draw the badges: setup, mic, camera, recording time, stream state, dropped frames, and, while Ctrl+Alt is held, the scene shortcuts with the current one lit, plus the panic key in the streaming setup. The panel reads the mic level from Windows, before OBS's filters; set what counts as talking under Tools > Scripts. While a stream goes out, it also reminds me to talk after a long quiet. With a delay they count down until viewers see the start and the end. On Browser, Terminal and Files they also outline where the camera covers the window, and on Starting they count down the last ten seconds; untick either under Tools > Scripts. The countdown's length is set twice: in `starting.html` and in `status_badges.lua` |
 
 ## Saving changes back
 
