@@ -207,6 +207,7 @@ Desktop sound isn't captured, so anything played in a browser is silent for view
 | `broadcast.py`, `open_broadcast.ps1` | Save broadcast settings and pre-fill the dialog |
 | `organize.ps1` | After OBS closes, moves that session's recordings into their own folder |
 | `transcript.sh` | Transcribes the newest recording's microphone track with [Parley](https://github.com/gruz0/parley), which it expects in `~/Projects/parley` (set `PARLEY_DIR`) |
+| `make_short.py` | Makes a vertical Short from a recording and its transcript: title, camera, captions and mic. `./make_short.py SPEC.json`; the settings are described at the top of the script |
 | `set_camera.ps1` | Sets the webcam, and while OBS runs moves White Balance with the daylight; `-WhiteBalance 4500` overrides the choice by the clock at start |
 | `open_chrome.ps1` | Opens the stream browser: its own profile, window named `stream-chrome`, with the pages I show most in tabs and animations on |
 | `export.py` | Refreshes `obs/` from the live settings |
